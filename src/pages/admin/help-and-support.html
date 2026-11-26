@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EstateGate - Help and support</title>
+  <link rel="stylesheet" href="../../css/style.css">
+  <style>
+    /* Styles used only on this page */
+    .help-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+    .help-grid h2 { font-size: 16px; margin-bottom: 12px; }
+    .field { margin-bottom: 12px; }
+    textarea.input { min-height: 110px; resize: vertical; }
+    .upload { border: 1px dashed #BDBDBD; border-radius: var(--radius); padding: 12px; color: var(--muted); font-size: 13px; background: var(--white); }
+    .form-note { font-size: 12px; color: var(--muted); margin-top: 10px; }
+
+    .accordion { background: var(--white); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; margin-bottom: 16px; }
+    .accordion details { border-top: 1px solid var(--border); }
+    .accordion details:first-child { border-top: 0; }
+    .accordion summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; padding: 12px 16px; font-size: 13px; }
+    .accordion summary::-webkit-details-marker { display: none; }
+    .accordion summary::after { content: "+"; color: var(--purple); font-weight: 700; }
+    .accordion details[open] summary::after { content: "-"; }
+    .accordion details p { padding: 0 16px 12px; font-size: 13px; color: var(--muted); }
+
+    .talk { margin-bottom: 20px; }
+    .talk strong { display: block; margin-bottom: 6px; color: var(--ink); }
+    .talk p { margin-top: 2px; }
+
+    .report { display: flex; justify-content: space-between; align-items: center; background: var(--white); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; font-size: 13px; }
+    .report small { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-logo">E</span> EstateGate</div>
+      <nav class="nav">
+        <a href="home.html">Home</a>
+        <a href="visit-history.html">Visit history</a>
+        <a href="visitors-inside.html">Visitors inside <span class="badge badge-green">1</span></a>
+        <a href="blocked-visitors.html">Blocked visitors</a>
+        <a href="estate-setup.html">Estate setup</a>
+        <a href="activity-log.html">Activity log</a>
+        <a href="help-and-support.html" class="active">Help and support</a>
+      </nav>
+      <div class="user-box"><strong>Estate admin</strong><br>Log out</div>
+    </aside>
+
+    <main class="main">
+      <div class="page-head">
+        <div>
+          <h1>Help and support</h1>
+          <p>Something not working? Tell us and we will get back to you.</p>
+        </div>
+      </div>
+
+      <div class="help-grid">
+        <!-- Left: report a problem -->
+        <section>
+          <h2>Report a problem</h2>
+          <form>
+            <div class="field">
+              <select class="input">
+                <option>Something is not working</option>
+                <option>I need help using a feature</option>
+                <option>Something else</option>
+              </select>
+            </div>
+            <div class="field">
+              <select class="input">
+                <option>Screen: Visit history</option>
+                <option>Screen: Visitors inside</option>
+                <option>Screen: Blocked visitors</option>
+                <option>Screen: Estate setup</option>
+                <option>Screen: Activity log</option>
+              </select>
+            </div>
+            <div class="field">
+              <textarea class="input" placeholder="What happened?"></textarea>
+            </div>
+            <div class="field upload">Add a screenshot (optional)</div>
+            <button type="submit" class="btn btn-block">Send report</button>
+            <p class="form-note">We reply to the phone number on your account.</p>
+          </form>
+        </section>
+
+        <!-- Right: quick answers, contact, reports -->
+        <section>
+          <h2>Quick answers</h2>
+          <div class="accordion">
+            <details>
+              <summary>I forgot my password</summary>
+              <p>Go to the log in page and choose "Forgot password?". We will text you a 6-digit code.</p>
+            </details>
+            <details>
+              <summary>A guard cannot log in</summary>
+              <p>Check that the guard's account is active in Estate setup, then ask them to reset their password.</p>
+            </details>
+            <details>
+              <summary>A visit is missing from the history</summary>
+              <p>Search by name, house, phone or code. If it is still missing, send us a report.</p>
+            </details>
+            <details>
+              <summary>How do I add a new guard?</summary>
+              <p>Open Estate setup, choose the Guards tab, then add the guard's name and phone number.</p>
+            </details>
+          </div>
+
+          <div class="info talk">
+            <strong>Need to talk to someone?</strong>
+            <p>Call or WhatsApp: support number to be added</p>
+            <p>Hours: to be added</p>
+          </div>
+
+          <h2>Your reports</h2>
+          <div class="report">
+            <div>Visit missing from history<small>Sent 24 Nov</small></div>
+            <span class="badge badge-purple">Open</span>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+</body>
+</html>
