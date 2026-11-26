@@ -1,152 +1,80 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>EstateGate - Scan visitor</title>
-    <link rel="stylesheet" href="../../css/style.css">
-    <style>
-        /* Styles used only on this page */
-        .scan-grid {
-            display: grid;
-            grid-template-columns: 1.3fr 1fr;
-            gap: 24px;
-        }
-
-        .camera {
-            position: relative;
-            height: 280px;
-            background: #1E1E1E;
-            border-radius: 10px;
-            display: grid;
-            place-items: center;
-        }
-
-        .camera .badge {
-            position: absolute;
-            top: 12px;
-            left: 12px;
-        }
-
-        .scan-frame {
-            width: 170px;
-            height: 170px;
-            border: 3px solid var(--white);
-            border-radius: 8px;
-        }
-
-        .hint {
-            font-size: 12px;
-            color: var(--muted);
-            margin: 12px 0 8px;
-        }
-
-        .code-row {
-            display: flex;
-            gap: 8px;
-        }
-
-        .code-row .input {
-            flex: 1;
-        }
-
-        .result {
-            background: var(--green-badge);
-            color: var(--green);
-            padding: 16px 20px;
-            border-radius: 10px;
-            margin-bottom: 12px;
-        }
-
-        .result h2 {
-            font-size: 22px;
-        }
-
-        .result p {
-            font-size: 13px;
-            margin-top: 4px;
-        }
-
-        .details {
-            background: var(--white);
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 12px 16px;
-            margin-bottom: 16px;
-        }
-
-        .details div {
-            display: flex;
-            justify-content: space-between;
-            padding: 5px 0;
-            font-size: 13px;
-        }
-
-        .details span {
-            color: var(--muted);
-        }
-
-        .actions .btn {
-            margin-bottom: 10px;
-            padding: 14px 16px;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EstateGate - Scan visitor</title>
+  <link rel="stylesheet" href="../../css/style.css">
+  <style>
+    /* Styles used only on this page */
+    .scan-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 24px; }
+    .camera { position: relative; height: 280px; background: #1E1E1E; border-radius: 10px; display: grid; place-items: center; }
+    .camera .badge { position: absolute; top: 12px; left: 12px; }
+    .scan-frame { width: 170px; height: 170px; border: 3px solid var(--white); border-radius: 8px; }
+    .hint { font-size: 12px; color: var(--muted); margin: 12px 0 8px; }
+    .code-row { display: flex; gap: 8px; }
+    .code-row .input { flex: 1; }
+    .result { background: var(--green-badge); color: var(--green); padding: 16px 20px; border-radius: 10px; margin-bottom: 12px; }
+    .result h2 { font-size: 22px; }
+    .result p { font-size: 13px; margin-top: 4px; }
+    .details { background: var(--white); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; margin-bottom: 16px; }
+    .details div { display: flex; justify-content: space-between; padding: 5px 0; font-size: 13px; }
+    .details span { color: var(--muted); }
+    .actions .btn { margin-bottom: 10px; padding: 14px 16px; }
+  </style>
 </head>
-
 <body>
-    <div class="layout">
-        <aside class="sidebar">
-            <div class="brand"><span class="brand-logo">E</span> EstateGate</div>
-            <nav class="nav">
-                <a href="scan.html" class="active">Scan visitor</a>
-                <a href="visitors-inside.html">Visitors inside <span class="badge badge-green">1</span></a>
-                <a href="log-exit.html">Log exit</a>
-            </nav>
-            <div class="user-box"><strong>Musa</strong><br>Gate guard · Log out</div>
-        </aside>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-logo">E</span> EstateGate</div>
+      <nav class="nav">
+        <a href="scan.html" class="active">Scan visitor</a>
+        <a href="visitors-inside.html">Visitors inside <span class="badge badge-green">1</span></a>
+        <a href="log-exit.html">Log exit</a>
+      </nav>
+      <div class="user-box"><strong>Musa</strong><br>Gate guard · Log out</div>
+    </aside>
 
-        <main class="main">
-            <div class="page-head">
-                <div>
-                    <h1>Scan visitor</h1>
-                    <p>Hold the visitor's QR code up to the camera.</p>
-                </div>
-            </div>
+    <main class="main">
+      <div class="page-head">
+        <div>
+          <h1>Scan visitor</h1>
+          <p>Hold the visitor's QR code up to the camera.</p>
+        </div>
+      </div>
 
-            <div class="scan-grid">
-                <section>
-                    <div class="camera">
-                        <span class="badge badge-green">Camera on</span>
-                        <div class="scan-frame"></div>
-                    </div>
-                    <p class="hint">Camera blocked? Allow it in your browser settings, or type the code below.</p>
-                    <div class="code-row">
-                        <input class="input" type="text" placeholder="Type 6-digit code">
-                        <button class="btn btn-light">Check</button>
-                    </div>
-                </section>
+      <div class="scan-grid">
+        <section>
+          <div class="camera">
+            <span class="badge badge-green">Camera on</span>
+            <div class="scan-frame"></div>
+          </div>
+          <p class="hint">Camera blocked? Allow it in your browser settings, or type the code below.</p>
+          <div class="code-row">
+            <input class="input" type="text" placeholder="Type 6-digit code">
+            <button class="btn btn-light">Check</button>
+          </div>
+        </section>
 
-                <section>
-                    <div class="result">
-                        <h2>Valid</h2>
-                        <p>Ada O. is expected at House 12</p>
-                    </div>
-                    <div class="details">
-                        <div><span>Visiting</span><strong>House 12</strong></div>
-                        <div><span>Pass type</span><strong>Guest pass</strong></div>
-                        <div><span>Code</span><strong>482 913</strong></div>
-                        <div><span>Valid until</span><strong>Today, 11:59 pm</strong></div>
-                    </div>
-                    <div class="actions">
-                        <button class="btn btn-block">Log entry</button>
-                        <button class="btn btn-light btn-block">Not the right person? Scan again</button>
-                        <button class="btn btn-outline btn-block">Walk-in visitor</button>
-                    </div>
-                </section>
-            </div>
-        </main>
-    </div>
+        <section>
+          <div class="result">
+            <h2>Valid</h2>
+            <p>Ada O. is expected at House 12</p>
+          </div>
+          <div class="details">
+            <div><span>Visiting</span><strong>House 12</strong></div>
+            <div><span>Pass type</span><strong>Guest pass</strong></div>
+            <div><span>Code</span><strong>482 913</strong></div>
+            <div><span>Valid until</span><strong>Today, 11:59 pm</strong></div>
+          </div>
+          <div class="actions">
+            <button class="btn btn-block">Log entry</button>
+            <button class="btn btn-light btn-block">Not the right person? Scan again</button>
+            <button class="btn btn-outline btn-block">Walk-in visitor</button>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
 </body>
-
 </html>
