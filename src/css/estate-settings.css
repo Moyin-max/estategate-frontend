@@ -1,0 +1,93 @@
+body {
+    margin: 0;
+    padding: 20px;
+    background-color: #f3f4f6;
+    font-family: Arial, sans-serif;
+}
+
+.estate-container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 20px;
+}
+.estate-header {
+    background-color: #1e3a8a;
+    color: white;
+    padding: 20px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+
+.estate-header h2 {
+    margin: 0;
+    font-size: 24px;
+}
+.estate-nav {
+    display: flex;
+    gap: 20px;
+    background-color: #ffffff;
+    padding: 15px 20px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+
+.estate-nav a {
+    text-decoration: none;
+    color: #1e3a8a;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.estate-nav a:hover {
+    color: #2563eb;
+}
+.rules-section{
+    margin-top: 30px;
+    padding:24px;
+    background-color:#ffffff;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.8)
+}
+.rules-section h2 {
+    color: #1e3a8a;
+    margin-bottom :20px;
+}
+.rule-item {
+    margin-buttom: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.rule-item input {
+    width:100%;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 14px;
+    box-sizing: border-box;
+    outline: none;
+}
+.rule-item input:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+}
+.rule-itemlabel {
+    font-size: 14px;
+    font-weight:600;
+    color: #374151;
+}
+.save-rule-btn {
+    background-color: #2563eb;
+    color: white;
+    padding: 12px 24px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    margin-top: 15px;
+    transition: background-color 0.3s ease;
+}
+.save-rule-btn:hover {
+    background-color: #1d4ed8;
+}
