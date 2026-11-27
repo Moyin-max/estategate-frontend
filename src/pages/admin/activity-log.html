@@ -4,119 +4,146 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Activity Log - EstateGate</title>
+
     <link rel="stylesheet" href="../../css/style.css">
     <link rel="stylesheet" href="../../css/activity-log.css">
-    <title>Activity Log</title>
 </head>
 
 <body>
-    <!DOCTYPE html>
-    <html lang="en">
+    <div class="layout">
 
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>Activity log – EstateGate</title>
-        <link rel="preconnect" href="https://fonts.googleapis.com">
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700;800&display=swap"
-            rel="stylesheet">
-        <link rel="stylesheet" href="styles.css">
-    </head>
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="brand">
+                <span class="brand-mark">E</span>
+                <span class="brand-name">EstateGate</span>
+            </div>
 
-    <body>
-        <div class="layout">
-            <aside class="sidebar">
-                <div class="brand">
-                    <span class="brand-mark">E</span>
-                    <span class="brand-name">EstateGate</span>
+            <nav class="nav">
+                <a href="./home.html">Home</a>
+                <a href="../resident/history.html">Visit history</a>
+                <a href="../guard/visitors-inside.html">Visitors inside</a>
+                <a href="./blocked-visitors.html">Blocked visitors</a>
+                <a href="./estate-settings.html">Estate setup</a>
+                <a href="./activity-log.html">Activity log</a>
+                <a href="./help-and-support.html">Help and support</a>
+            </nav>
+
+            <div class="account">
+                <strong>Estate admin</strong>
+                <a href="#">Log out</a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main">
+
+            <header class="page-head">
+                <div>
+                    <h1>Activity log</h1>
+                    <p class="sub">A record of what admins changed.</p>
                 </div>
 
-                <nav class="nav" aria-label="Main">
-                    <a href="#" class="nav-link">Home</a>
-                    <a href="#" class="nav-link">Visit history</a>
-                    <a href="#" class="nav-link">Visitors inside <span class="count">1</span></a>
-                    <a href="#" class="nav-link">Blocked visitors</a>
-                    <a href="#" class="nav-link">Estate setup</a>
-                    <a href="#" class="nav-link is-active" aria-current="page">Activity log</a>
-                    <a href="#" class="nav-link">Help and support</a>
-                </nav>
+                <button class="btn" type="button">
+                    Export log
+                </button>
+            </header>
 
-                <div class="account">
-                    <strong>Estate admin</strong>
-                    <a href="#">Log out</a>
-                </div>
-            </aside>
+            <!-- Search -->
+            <label class="visually-hidden" for="search">
+                Search a change, name or house
+            </label>
 
-            <main class="main">
-                <header class="page-head">
-                    <div>
-                        <h1>Activity log</h1>
-                        <p class="sub">A record of what admins changed.</p>
-                    </div>
-                    <button class="btn" type="button">Export log</button>
-                </header>
+            <input id="search" class="search" type="search" placeholder="Search a change, name or house">
 
-                <label class="visually-hidden" for="search">Search a change, name or house</label>
-                <input id="search" class="search" type="search" placeholder="Search a change, name or house">
+            <!-- Filters -->
+            <div class="filters">
+                <button class="chip" type="button">Last 7 days</button>
+                <button class="chip" type="button">All admins</button>
+                <button class="chip" type="button">All changes</button>
+            </div>
 
-                <div class="filters">
-                    <button class="chip" type="button">Last 7 days</button>
-                    <button class="chip" type="button">All admins</button>
-                    <button class="chip" type="button">All changes</button>
-                </div>
+            <!-- Activity Log Table -->
+            <div class="table-wrap">
+                <table class="log">
 
-                <div class="table-wrap">
-                    <table class="log">
-                        <thead>
-                            <tr>
-                                <th>When</th>
-                                <th>Admin</th>
-                                <th>Change</th>
-                                <th>Detail</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td>Today, 6:05 pm</td>
-                                <td class="admin">Estate admin</td>
-                                <td><span class="tag tag-purple">Rules</span></td>
-                                <td class="detail">Walk-in reply wait changed from 2 to 3 minutes</td>
-                            </tr>
-                            <tr>
-                                <td>Today, 4:30 pm</td>
-                                <td class="admin">Estate admin</td>
-                                <td><span class="tag tag-purple">Residents</span></td>
-                                <td class="detail">Added Emeka O. to House 7</td>
-                            </tr>
-                            <tr>
-                                <td>20 Nov, 9:15 am</td>
-                                <td class="admin">Estate admin</td>
-                                <td><span class="tag tag-red">Blocked</span></td>
-                                <td class="detail">Confirmed block on Tunde K. requested by House 3</td>
-                            </tr>
-                            <tr>
-                                <td>18 Nov, 2:40 pm</td>
-                                <td class="admin">Estate admin</td>
-                                <td><span class="tag tag-red">Blocked</span></td>
-                                <td class="detail">Blocked Unknown rider, suspicious delivery</td>
-                            </tr>
-                            <tr>
-                                <td>12 Nov, 11:00 am</td>
-                                <td class="admin">Estate admin</td>
-                                <td><span class="tag tag-purple">Residents</span></td>
-                                <td class="detail">Deactivated Kelechi N., House 12</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
+                    <thead>
+                        <tr>
+                            <th>When</th>
+                            <th>Admin</th>
+                            <th>Change</th>
+                            <th>Detail</th>
+                        </tr>
+                    </thead>
 
-                <p class="note">Nobody can edit or delete entries.</p>
-            </main>
-        </div>
-    </body>
+                    <tbody>
+                        <tr>
+                            <td>Today, 6:05 pm</td>
+                            <td class="admin">Estate admin</td>
+                            <td>
+                                <span class="tag tag-purple">Rules</span>
+                            </td>
+                            <td class="detail">
+                                Walk-in reply wait changed from 2 to 3 minutes
+                            </td>
+                        </tr>
 
-    </html>
+                        <tr>
+                            <td>Today, 4:30 pm</td>
+                            <td class="admin">Estate admin</td>
+                            <td>
+                                <span class="tag tag-purple">Residents</span>
+                            </td>
+                            <td class="detail">
+                                Added Emeka O. to House 7
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>20 Nov, 9:15 am</td>
+                            <td class="admin">Estate admin</td>
+                            <td>
+                                <span class="tag tag-red">Blocked</span>
+                            </td>
+                            <td class="detail">
+                                Confirmed block on Tunde K. requested by House 3
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>18 Nov, 2:40 pm</td>
+                            <td class="admin">Estate admin</td>
+                            <td>
+                                <span class="tag tag-red">Blocked</span>
+                            </td>
+                            <td class="detail">
+                                Blocked Unknown rider, suspicious delivery
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>12 Nov, 11:00 am</td>
+                            <td class="admin">Estate admin</td>
+                            <td>
+                                <span class="tag tag-purple">Residents</span>
+                            </td>
+                            <td class="detail">
+                                Deactivated Kelechi N., House 12
+                            </td>
+                        </tr>
+                    </tbody>
+
+                </table>
+            </div>
+
+            <p class="note">
+                Nobody can edit or delete entries.
+            </p>
+
+        </main>
+    </div>
 </body>
 
 </html>

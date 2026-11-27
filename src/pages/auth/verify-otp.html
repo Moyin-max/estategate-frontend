@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>EstateGate - Verify OTP</title>
+
+    <link rel="stylesheet" href="../../css/style.css">
+    <link rel="stylesheet" href="../../css/verify-otp.css">
+</head>
+
+<body>
+
+    <main class="container">
+
+        <!-- Left Section -->
+        <section class="left-section">
+
+            <div class="brand">
+                <div class="logo">E</div>
+                <span>EstateGate</span>
+            </div>
+
+            <div class="left-content">
+                <h1>See who comes and<br>goes.</h1>
+
+                <p>
+                    Look up past visits, check who is inside and change your
+                    estate rules.
+                </p>
+            </div>
+
+        </section>
+
+        <!-- Right Section -->
+        <section class="right-section">
+
+            <div class="verify-content">
+
+                <!-- Reset Password Steps -->
+                <div class="steps">
+
+                    <div class="step completed">1 Phone</div>
+                    <div class="step active">2 Code</div>
+                    <div class="step">3 New password</div>
+
+                </div>
+
+                <!-- Heading -->
+                <h2>Verify your phone number</h2>
+
+                <p class="description">
+                    Enter the 6-digit verification code sent to your phone number.
+                </p>
+
+                <!-- OTP Form -->
+                <form id="verify-form" class="verify-form">
+
+                    <div class="input-group">
+                        <input type="text" name="otpCode" placeholder="Enter 6-digit code" inputmode="numeric"
+                            autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required>
+                    </div>
+
+                    <button type="submit" id="verify-button" class="verify-button">
+                        Verify code
+                    </button>
+
+                </form>
+
+                <p id="verify-message" role="alert" aria-live="polite"></p>
+
+                <!-- Resend Code -->
+                <div class="resend-section">
+                    <span>Didn't receive the code?</span>
+                    <button type="button" id="resend-button" class="resend-button">
+                        Resend code
+                    </button>
+                </div>
+
+                <!-- Back Link -->
+                <a href="./reset-password.html" class="back-link">
+                    Back to previous step
+                </a>
+
+                <!-- Footer -->
+                <p class="footer-text">
+                    Having trouble verifying your number? Contact your estate
+                    administrator or support.
+                </p>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- OTP JavaScript -->
+    <script type="module">
+        import {
+            verifyOTP,
+            sendOTP
+        } from "../../js/services/auth.js";
+
+        const verifyForm = document.getElementById("verify-form");
+        const verifyButton = document.getElementById("verify-button");
+        const verifyMessage = document.getElementById("verify-message");
+        const resendButton = document.getElementById("resend-button");
+
+        const phoneNumber = sessionStorage.getItem("estategate_phone");
+
+        // Check whether a phone number was provided
+        if (!phoneNumber) {
+            verifyMessage.textContent =
+                "Phone number not found. Please enter your phone number again.";
+            verifyMessage.style.color = "red";
+            verifyButton.disabled = true;
+        }
+
+        // Verify OTP
+        verifyForm.addEventListener("submit", async (event) => {
+            event.preventDefault();
+
+            const otpCode = verifyForm.elements["otpCode"].value.trim();
+
+            verifyButton.disabled = true;
+            verifyButton.textContent = "Verifying...";
+            verifyMessage.textContent = "";
+
+            try {
+                await verifyOTP(phoneNumber, otpCode);
+
+                sessionStorage.setItem("estategate_otp", otpCode);
+
+                verifyMessage.textContent = "Code verified successfully!";
+                verifyMessage.style.color = "#6633d6";
+
+                window.location.href = "./new-password.html";
+
+            } catch (error) {
+                verifyMessage.textContent =
+                    "Verification failed. Please check your code and try again.";
+                verifyMessage.style.color = "red";
+
+                console.error(error);
+
+            } finally {
+                verifyButton.disabled = false;
+                verifyButton.textContent = "Verify code";
+            }
+        });
+
+        // Resend OTP
+        resendButton.addEventListener("click", async () => {
+
+            if (!phoneNumber) {
+                verifyMessage.textContent =
+                    "Please enter your phone number again.";
+                verifyMessage.style.color = "red";
+                return;
+            }
+
+            resendButton.disabled = true;
+            resendButton.textContent = "Sending...";
+            verifyMessage.textContent = "";
+
+            try {
+                await sendOTP(phoneNumber);
+
+                verifyMessage.textContent = "A new code has been requested.";
+                verifyMessage.style.color = "#6633d6";
+
+            } catch (error) {
+                verifyMessage.textContent =
+                    "Unable to resend code. Please try again.";
+                verifyMessage.style.color = "red";
+
+                console.error(error);
+
+            } finally {
+                resendButton.disabled = false;
+                resendButton.textContent = "Resend code";
+            }
+        });
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,430 @@
+/* ===== Basic setup ===== */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Noto Sans", Arial, sans-serif;
+  color: #151515;
+  background: white;
+}
+
+p,
+h1,
+h2,
+ul {
+  margin: 0;
+  padding: 0;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+}
+
+/* ===== Whole page (fixed width, like the design) ===== */
+.page {
+  display: flex;
+  width: 100%;
+  min-height: 100vh;
+  padding: 35px;
+}
+
+/* ===== Left menu ===== */
+.sidebar {
+  width: 240px;
+  min-width: 240px;
+  min-height: calc(100vh - 70px);
+  padding: 25px 20px;
+  background: #f3f0fc;
+  display: flex;
+  flex-direction: column;
+}
+
+.logo-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 23px;
+}
+
+.logo-box {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  background: #5b2fc9;
+  color: white;
+  font-size: 12px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.logo-text {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.menu {
+  list-style: none;
+}
+
+.menu-item {
+  height: 35px;
+  margin-bottom: 5.5px;
+  padding: 0 11px;
+  border-radius: 4px;
+  font-size: 11px;
+  color: #3a3a46;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* The selected menu item (Home) */
+.menu-item.active {
+  background: #5b2fc9;
+  color: white;
+  font-weight: 700;
+}
+
+.green-circle {
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: #c9eed2;
+  color: #1f6b2f;
+  font-size: 9px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* White profile box at the bottom of the menu */
+.profile-box {
+  margin-top: auto;
+  height: 47px;
+  padding: 0 11px;
+  border-radius: 4px;
+  background: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.profile-name {
+  font-size: 10px;
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+
+.profile-link {
+  font-size: 8.5px;
+  color: #5f5f6b;
+}
+
+/* ===== Main content area ===== */
+.content {
+  flex: 1;
+  min-width: 0;
+  margin-left: 35px;
+  padding-top: 20px;
+}
+
+.top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 14px;
+}
+
+h1 {
+  font-size: 24px;
+  line-height: 29px;
+  margin-bottom: 4px;
+}
+
+.subtitle {
+  font-size: 11px;
+  line-height: 15px;
+  color: #5f5f6b;
+}
+
+.export-btn {
+  width: 105px;
+  height: 35px;
+  border-radius: 4px;
+  background: #ddd6f8;
+  color: #4a22a8;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+/* ===== Search box ===== */
+.search-box {
+  display: block;
+  width: 100%;
+  height: 44px;
+  margin-bottom: 12px;
+  padding: 0 14px;
+  border: 2px solid #5b2fc9;
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 12px;
+  outline: none;
+}
+
+.search-box::placeholder {
+  color: #6b6b76;
+}
+
+/* ===== Three number cards ===== */
+.cards {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 17px;
+}
+
+.card {
+  flex: 1;
+  height: 63px;
+  padding: 9px 15px 0;
+  border-radius: 8px;
+}
+
+.card-label {
+  font-size: 9.5px;
+  line-height: 14px;
+  color: #5f5f6b;
+  margin-bottom: 2px;
+}
+
+.card-number {
+  font-size: 22px;
+  line-height: 26px;
+  font-weight: 600;
+}
+
+.card-purple {
+  background: #f3f0fc;
+}
+
+.card-green {
+  background: #eaf5ec;
+}
+.card-green .card-number {
+  color: #1f6b2f;
+}
+
+.card-red {
+  background: #fbeeee;
+}
+.card-red .card-number {
+  color: #a62020;
+}
+
+/* ===== Two columns ===== */
+.columns {
+  display: flex;
+  gap: 18px;
+  align-items: flex-start;
+}
+
+.column-left {
+  width: 453px;
+}
+
+.column-right {
+  width: 255px;
+}
+
+h2 {
+  font-size: 12px;
+  line-height: 16px;
+  margin-bottom: 7px;
+}
+
+/* White boxes with a thin border (the lists) */
+.box {
+  border: 1px solid #e4e4e9;
+  border-radius: 8px;
+  margin-bottom: 17px;
+}
+
+.box-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 14px;
+}
+
+/* Line between rows in the same box */
+.box-row + .box-row {
+  border-top: 1px solid #e4e4e9;
+}
+
+.tall {
+  height: 50px;
+}
+.short {
+  height: 34px;
+}
+
+.main-text {
+  font-size: 10.5px;
+}
+
+.small-text {
+  font-size: 9px;
+  color: #5f5f6b;
+  margin-top: 4px;
+}
+
+.time {
+  font-size: 10px;
+  color: #5f5f6b;
+}
+
+/* Purple text buttons: "View visit", "Send reminder" */
+.text-btn {
+  background: none;
+  padding: 0;
+  font-size: 10px;
+  font-weight: 700;
+  color: #4a22a8;
+}
+
+/* ===== Inside now box ===== */
+.inside-box {
+  height: 63px;
+  margin-bottom: 17px;
+  padding: 0 14px;
+  border-radius: 8px;
+  background: #f4f4f5;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.inside-name {
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.inside-tag {
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: #c9eed2;
+  color: #1f6b2f;
+  font-size: 8.5px;
+  font-weight: 600;
+}
+
+/* ===== Quick action buttons ===== */
+.action-btn {
+  display: block;
+  width: 100%;
+  height: 34px;
+  margin-bottom: 6px;
+  padding: 0 12px;
+  border-radius: 4px;
+  background: #ddd6f8;
+  color: #4a22a8;
+  font-size: 9.5px;
+  font-weight: 700;
+  text-align: left;
+}
+
+.menu-item a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 100%;
+  color: inherit;
+  text-decoration: none;
+}
+
+.profile-link {
+  text-decoration: none;
+  cursor: pointer;
+}
+
+@media (max-width: 900px) {
+  .page {
+    padding: 20px;
+  }
+
+  .sidebar {
+    width: 200px;
+    min-width: 200px;
+  }
+
+  .content {
+    margin-left: 20px;
+  }
+
+  .columns {
+    flex-direction: column;
+  }
+
+  .column-left,
+  .column-right {
+    width: 100%;
+  }
+}
+
+@media (max-width: 600px) {
+  .page {
+    flex-direction: column;
+    padding: 15px;
+  }
+
+  .sidebar {
+    width: 100%;
+    min-width: 0;
+    min-height: auto;
+  }
+
+  .profile-box {
+    margin-top: 15px;
+  }
+
+  .content {
+    width: 100%;
+    margin-left: 0;
+    padding-top: 25px;
+  }
+
+  .cards {
+    flex-wrap: wrap;
+  }
+
+  .card {
+    min-width: 130px;
+  }
+
+  .top-row {
+    flex-wrap: wrap;
+    gap: 15px;
+  }
+
+  .columns {
+    flex-direction: column;
+  }
+
+  .column-left,
+  .column-right {
+    width: 100%;
+  }
+}
+
+a.action-btn {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+}
