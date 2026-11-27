@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="Residenceprofile.css">
+    <title>Residence Profile</title>
+</head>
+<body>
+    <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-mark">E</span>
+        <span class="brand-name">EstateGate</span>
+      </div>
+
+      <nav class="nav" aria-label="Main">
+        <a href="#" class="nav-link">Home</a>
+        <a href="#" class="nav-link">Visit history</a>
+        <a href="#" class="nav-link">Visitors inside <span class="count">1</span></a>
+        <a href="#" class="nav-link">Blocked visitors</a>
+        <a href="#" class="nav-link">Estate setup</a>
+        <a href="#" class="nav-link">Activity log</a>
+        <a href="#" class="nav-link">Help and support</a>
+      </nav>
+
+      <a href="#" class="account" aria-current="page">
+        <strong>Mrs. Eze</strong>
+        <span>My profile</span>
+      </a>
+    </aside>
+
+    <main class="main">
+      <h1>My profile</h1>
+      <p class="sub">Your details and how we reach you.</p>
+
+      <div class="columns">
+        <form class="form" action="#" method="post">
+          <div class="identity">
+            <span class="avatar" aria-hidden="true">ME</span>
+            <div>
+              <div class="name">Mrs. Eze</div>
+              <span class="tag">Estate admin</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="full-name">Full name</label>
+            <input id="full-name" type="text" value="Mrs. Eze">
+          </div>
+
+          <div class="field">
+            <label for="phone">Phone number</label>
+            <input id="phone" type="tel" value="Ends 6150" inputmode="tel">
+          </div>
+
+          <div class="field">
+            <label for="email">Email (optional)</label>
+            <input id="email" type="email" placeholder="Add an email" autocomplete="email">
+          </div>
+
+          <button class="btn-primary" type="submit">Save changes</button>
+        </form>
+
+        <div class="side">
+          <section class="card card-tint">
+            <h2>Alerts</h2>
+            <ul class="toggles">
+              <li>
+                <span id="t1">Someone is refused at the gate</span>
+                <label class="switch">
+                  <input type="checkbox" role="switch" aria-labelledby="t1" checked>
+                  <span class="track"></span>
+                </label>
+              </li>
+              <li>
+                <span id="t2">A visitor is inside for over 4 hours</span>
+                <label class="switch">
+                  <input type="checkbox" role="switch" aria-labelledby="t2" checked>
+                  <span class="track"></span>
+                </label>
+              </li>
+              <li>
+                <span id="t3">Weekly summary by email</span>
+                <label class="switch">
+                  <input type="checkbox" role="switch" aria-labelledby="t3">
+                  <span class="track"></span>
+                </label>
+              </li>
+            </ul>
+          </section>
+
+          <section class="card">
+            <h2>Password</h2>
+            <button class="btn-soft" type="button">Change password</button>
+            <a href="#" class="link-action">Log out of all other devices</a>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+</body>
+</html>
