@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EstateGate Admin</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&display=swap">
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/home.css">
+</head>
+
+<body>
+
+  <div class="page">
+
+    <!-- Left menu -->
+    <div class="sidebar">
+      <div class="logo-row">
+        <div class="logo-box">E</div>
+        <span class="logo-text">EstateGate</span>
+      </div>
+
+
+      <ul class="menu">
+        <li class="menu-item active">
+          <a href="./home.html">Home</a>
+        </li>
+
+        <li class="menu-item">
+          <a href="./visit-history.html">Visit history</a>
+        </li>
+
+        <li class="menu-item">
+          <a href="../guard/visitors-inside.html">
+            Visitors inside <span class="green-circle">1</span>
+          </a>
+        </li>
+
+        <li class="menu-item">
+          <a href="./blocked-visitors.html">Blocked visitors</a>
+        </li>
+
+        <li class="menu-item">
+          <a href="./estate-settings.html">Estate setup</a>
+        </li>
+
+        <li class="menu-item">
+          <a href="./activity-log.html">Activity log</a>
+        </li>
+
+        <li class="menu-item">
+          <a href="./help-and-support.html">Help and support</a>
+        </li>
+      </ul>
+
+
+      <div class="profile-box">
+        <p class="profile-name">Mrs. Eze</p>
+        <a href="./adminprofile.html" class="profile-link">My profile</a>
+      </div>
+    </div>
+
+    <!-- Right side: main content -->
+    <div class="content">
+
+      <!-- Greeting and export button -->
+      <div class="top-row">
+        <div>
+          <h1>Hello, Mrs. Eze</h1>
+          <p class="subtitle">Here is what is happening at the estate today.</p>
+        </div>
+        <button class="export-btn" id="export-report-btn">
+          Export report
+        </button>
+      </div>
+
+      <!-- Search box -->
+      <input class="search-box" id="visitor-search" type="search"
+        placeholder="Search a visitor by name, house, phone or action">
+
+      <!-- Three number cards -->
+      <div class="cards">
+        <div class="card card-purple">
+          <p class="card-label">Visits today</p>
+          <p class="card-number" id="visits-today">4</p>
+        </div>
+        <div class="card card-green">
+          <p class="card-label">Inside now</p>
+          <p class="card-number" id="inside-now">1</p>
+        </div>
+        <div class="card card-red">
+          <p class="card-label">Refused today</p>
+          <p class="card-number" id="refused-today">1</p>
+        </div>
+      </div>
+
+      <!-- Two columns under the cards -->
+      <div class="columns">
+
+        <!-- Column on the left -->
+        <div class="column-left">
+          <h2>Needs your attention</h2>
+          <div class="box">
+            <div class="box-row tall">
+              <div>
+                <p class="main-text"><b>Tunde K.</b> was refused at 6:02 pm</p>
+                <p class="small-text">On the blocked list, blocked by House 3</p>
+              </div>
+              <button class="text-btn">View visit</button>
+            </div>
+            <div class="box-row tall">
+              <div>
+                <p class="main-text"><b>Hauwa M.</b> has not signed up yet</p>
+                <p class="small-text">Invited to House 9</p>
+              </div>
+              <button class="text-btn">Send reminder</button>
+            </div>
+          </div>
+
+          <h2>Recent changes</h2>
+          <div class="box">
+            <div class="box-row short">
+              <p class="main-text">Walk-in reply wait changed to 3 minutes</p>
+              <p class="time">6:05 pm</p>
+            </div>
+            <div class="box-row short">
+              <p class="main-text">Emeka O. added to House 7</p>
+              <p class="time">4:30 pm</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Column on the right -->
+        <div class="column-right">
+          <h2>Inside now</h2>
+          <div class="inside-box">
+            <div>
+              <p class="inside-name">Bola E.</p>
+              <p class="small-text">House 9, in since 5:20 pm</p>
+            </div>
+            <span class="inside-tag">Inside</span>
+          </div>
+
+          <h2>Quick actions</h2>
+
+          <button class="action-btn" disabled>
+            Add a resident
+          </button>
+
+          <a href="./blocked-visitors.html" class="action-btn">
+            Block a visitor
+          </a>
+
+          <a href="./estate-settings.html" class="action-btn">
+            Change the rules
+          </a>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  ```html
+  <script type="module">
+    // =========================
+    // EXPORT REPORT
+    // =========================
+
+    const exportButton = document.getElementById("export-report-btn");
+
+    if (exportButton) {
+      exportButton.addEventListener("click", async () => {
+        const token = localStorage.getItem("estategate_token");
+
+        if (!token) {
+          alert("Please log in again to export the report.");
+          return;
+        }
+
+        exportButton.disabled = true;
+        exportButton.textContent = "Exporting...";
+
+        try {
+          const response = await fetch(
+            "http://localhost:5000/api/admin/visit-history/export",
+            {
+              method: "GET",
+              headers: {
+                Authorization: `Bearer ${token}`
+              }
+            }
+          );
+
+          if (!response.ok) {
+            throw new Error("Unable to export report.");
+          }
+
+          const file = await response.blob();
+          const downloadUrl = URL.createObjectURL(file);
+
+          const link = document.createElement("a");
+          link.href = downloadUrl;
+          link.download = "estate-visit-history.csv";
+
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+
+          URL.revokeObjectURL(downloadUrl);
+
+        } catch (error) {
+          alert(error.message);
+          console.error("Export error:", error);
+
+        } finally {
+          exportButton.disabled = false;
+          exportButton.textContent = "Export report";
+        }
+      });
+    }
+
+
+    // =========================
+    // VISITOR SEARCH
+    // =========================
+
+    const searchInput = document.getElementById("visitor-search");
+
+    let searchTimeout;
+
+    if (searchInput) {
+      searchInput.addEventListener("input", () => {
+        clearTimeout(searchTimeout);
+
+        const searchValue = searchInput.value.trim();
+
+        if (!searchValue) {
+          return;
+        }
+
+        searchTimeout = setTimeout(async () => {
+          const token = localStorage.getItem("estategate_token");
+
+          if (!token) {
+            return;
+          }
+
+          try {
+            const params = new URLSearchParams();
+
+            // Search by phone number or house number
+            if (/^\d+$/.test(searchValue)) {
+              params.set("phone", searchValue);
+              params.set("house", searchValue);
+            } else {
+              // Search by visitor name
+              params.set("name", searchValue);
+            }
+
+            const response = await fetch(
+              `http://localhost:5000/api/admin/visit-history?${params.toString()}`,
+              {
+                method: "GET",
+                headers: {
+                  Authorization: `Bearer ${token}`
+                }
+              }
+            );
+
+            if (!response.ok) {
+              throw new Error("Unable to search visit history.");
+            }
+
+            const data = await response.json();
+
+            console.log("Search results:", data);
+
+          } catch (error) {
+            console.error("Search error:", error);
+          }
+        }, 500);
+      });
+    }
+
+
+    // =========================
+    // ADMIN DASHBOARD STATS
+    // =========================
+
+    async function loadDashboardStats() {
+      const token = localStorage.getItem("estategate_token");
+
+      if (!token) {
+        console.log("No admin token found.");
+        return;
+      }
+
+      try {
+        const response = await fetch(
+          "http://localhost:5000/api/admin/dashboard",
+          {
+            method: "GET",
+            headers: {
+              Authorization: `Bearer ${token}`
+            }
+          }
+        );
+
+        if (!response.ok) {
+          throw new Error("Unable to load dashboard statistics.");
+        }
+
+        const result = await response.json();
+
+        console.log("Admin dashboard data:", result);
+
+        /*
+          We are logging the response for now because
+          the exact JSON property names from the backend
+          response have not been provided yet.
+  
+          Once we know the response structure, we can
+          connect the values to:
+  
+          #visits-today
+          #inside-now
+          #refused-today
+        */
+
+      } catch (error) {
+        console.error("Dashboard error:", error);
+      }
+    }
+
+    loadDashboardStats();
+  </script>
+  ```
+
+</body>
+
+
+</body>
+
+</html>

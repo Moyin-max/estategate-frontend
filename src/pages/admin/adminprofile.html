@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="stylesheet" href="../../css/style.css">
-  <link rel="stylesheet" href="../../css/adminprofile.css">
-  <title>My Profile</title>
+  <link rel="stylesheet" href="../../css/residenceprofile.css">
+  <title>Residence Profile</title>
 </head>
 
 <body>
@@ -17,14 +17,18 @@
         <span class="brand-name">EstateGate</span>
       </div>
 
-      <nav class="nav" aria-label="Main">
-        <a href="#" class="nav-link">New visitor pass</a>
-        <a href="#" class="nav-link">My passes</a>
-        <a href="#" class="nav-link">Walk-in requests</a>
+      <nav class="nav">
+        <a href="./home.html">Home</a>
+        <a href="./history.html">Visit history</a>
+        <a href="../guard/visitors-inside.html">Visitors inside</a>
+        <a href="../admin/blocked-visitors.html">Blocked visitors</a>
+        <a href="../admin/estate-settings.html">Estate setup</a>
+        <a href="../admin/activity-log.html">Activity log</a>
+        <a href="../admin/help-and-support.html">Help and support</a>
       </nav>
 
       <a href="#" class="account" aria-current="page">
-        <strong>Ada O.</strong>
+        <strong>Mrs. Eze</strong>
         <span>My profile</span>
       </a>
     </aside>
@@ -36,27 +40,26 @@
       <div class="columns">
         <form class="form" action="#" method="post">
           <div class="identity">
-            <span class="avatar" aria-hidden="true">AO</span>
+            <span class="avatar" aria-hidden="true">ME</span>
             <div>
-              <div class="name">Ada O.</div>
-              <span class="tag">Resident, House 12</span>
+              <div class="name">Mrs. Eze</div>
+              <span class="tag">Estate admin</span>
             </div>
           </div>
 
           <div class="field">
             <label for="full-name">Full name</label>
-            <input id="full-name" type="text" value="Ada O.">
+            <input id="full-name" type="text" value="Mrs. Eze">
           </div>
 
           <div class="field">
             <label for="phone">Phone number</label>
-            <input id="phone" type="tel" value="Ends 1740" inputmode="tel">
+            <input id="phone" type="tel" value="Ends 6150" inputmode="tel">
           </div>
 
           <div class="field">
-            <label for="house">House</label>
-            <input id="house" type="text" value="House 12" disabled aria-describedby="house-help">
-            <p id="house-help" class="help">Only your estate admin can change this.</p>
+            <label for="email">Email (optional)</label>
+            <input id="email" type="email" placeholder="Add an email" autocomplete="email">
           </div>
 
           <button class="btn-primary" type="submit">Save changes</button>
@@ -64,26 +67,26 @@
 
         <div class="side">
           <section class="card card-tint">
-            <h2>How we tell you</h2>
+            <h2>Alerts</h2>
             <ul class="toggles">
               <li>
-                <span id="t1">Push notification for walk-in requests</span>
+                <span id="t1">Someone is refused at the gate</span>
                 <label class="switch">
                   <input type="checkbox" role="switch" aria-labelledby="t1" checked>
                   <span class="track"></span>
                 </label>
               </li>
               <li>
-                <span id="t2">Text message for walk-in requests</span>
+                <span id="t2">A visitor is inside for over 4 hours</span>
                 <label class="switch">
                   <input type="checkbox" role="switch" aria-labelledby="t2" checked>
                   <span class="track"></span>
                 </label>
               </li>
               <li>
-                <span id="t3">Tell me when my visitor arrives</span>
+                <span id="t3">Weekly summary by email</span>
                 <label class="switch">
-                  <input type="checkbox" role="switch" aria-labelledby="t3" checked>
+                  <input type="checkbox" role="switch" aria-labelledby="t3">
                   <span class="track"></span>
                 </label>
               </li>
@@ -91,13 +94,9 @@
           </section>
 
           <section class="card">
-            <h2>People I have blocked</h2>
-            <p class="muted">No one yet. If you block a visitor, they show up here and you can unblock them.</p>
-          </section>
-
-          <section class="card">
             <h2>Password</h2>
             <button class="btn-soft" type="button">Change password</button>
+            <a href="#" class="link-action">Log out of all other devices</a>
           </section>
         </div>
       </div>

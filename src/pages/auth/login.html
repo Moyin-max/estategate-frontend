@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EstateGate - Log In</title>
+
+    <!-- External CSS -->
+    <link rel="stylesheet" href="../../css/style.css">
+    <link rel="stylesheet" href="../../css/login.css">
+</head>
+
+<body>
+
+    <main class="login-container">
+
+        <!-- Left Section -->
+        <section class="left-section">
+
+            <div class="brand">
+                <div class="logo">E</div>
+                <span>EstateGate</span>
+            </div>
+
+            <div class="left-content">
+                <h1>See who comes and<br>goes.</h1>
+
+                <p>Look up past visits, check who is inside and change your estate rules.</p>
+            </div>
+
+        </section>
+
+        <!-- Right Section -->
+        <section class="right-section">
+
+            <div class="login-content">
+
+                <h2>Log in</h2>
+
+                <p class="subtitle">
+                    Use the phone number on your account.
+                </p>
+
+
+                <!-- Login Form -->
+                <form id="login-form" class="login-form">
+
+                    <div class="input-group">
+                        <input type="tel" id="phoneNumber" name="phoneNumber" placeholder="Phone number"
+                            autocomplete="tel" required>
+                    </div>
+
+                    <div class="input-group">
+                        <input type="password" id="password" name="password" placeholder="Password"
+                            autocomplete="current-password" required>
+                    </div>
+
+                    <button type="submit" id="login-button" class="login-button">
+                        Log in
+                    </button>
+
+                </form>
+
+                <!-- Login Feedback -->
+                <p id="login-message" role="alert" aria-live="polite"></p>
+
+                <!-- Forgot Password -->
+                <a href="./reset-password.html" class="forgot-password">
+                    Forgot password?
+                </a>
+
+                <p class="footer-text">
+                    Residents, guards and admins all log in on this page.
+                    You will only see what your role needs.
+                </p>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Login API Integration -->
+
+    <script type="module">
+        import { login } from "../../js/services/auth.js";
+
+        const loginForm = document.getElementById("login-form");
+        const loginButton = document.getElementById("login-button");
+        const loginMessage = document.getElementById("login-message");
+
+        loginForm.addEventListener("submit", async (event) => {
+            event.preventDefault();
+
+            const phoneNumber = loginForm.elements["phoneNumber"].value.trim();
+            const password = loginForm.elements["password"].value;
+
+            loginButton.disabled = true;
+            loginButton.textContent = "Logging in...";
+            loginMessage.textContent = "";
+
+            try {
+                await login(phoneNumber, password);
+
+                loginMessage.textContent = "Login successful!";
+                loginMessage.style.color = "#6633d6";
+
+                console.log("Login response received successfully.");
+
+                // We will add role-based redirection
+                // after confirming the backend response.
+
+            } catch (error) {
+                loginMessage.textContent = error.message;
+                loginMessage.style.color = "red";
+            } finally {
+                loginButton.disabled = false;
+                loginButton.textContent = "Log in";
+            }
+        });
+    </script>
+
+</body>
+
+</html>
