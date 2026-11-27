@@ -1,38 +1,178 @@
 <!DOCTYPE html>
 <html lang="en">
-    <head>
-<meta charset="utf-8">
-<meta name="viewport"
-content="width=device-width,
-initial-scale=1.0">
-<title>EstateGate | Estate setup</title>
-    <link rel="stylesheet" href="../../css/estate-settings.css">
-   </head>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EstateGate - Estate setup</title>
+  <link rel="stylesheet" href="../../css/style.css">
+  <style>
+    /* Styles used only on this page */
+    .tab-input { display: none; }
+    .tabs { display: flex; gap: 8px; border-bottom: 1px solid var(--border); margin-bottom: 20px; }
+    .tabs label { padding: 10px 16px; font-size: 13px; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+    .tabs label:hover { color: var(--ink); }
+
+    .panel { display: none; }
+    #tab-houses:checked ~ .panels .panel-houses,
+    #tab-residents:checked ~ .panels .panel-residents,
+    #tab-guards:checked ~ .panels .panel-guards,
+    #tab-rules:checked ~ .panels .panel-rules { display: block; }
+
+    #tab-houses:checked ~ .tabs label[for="tab-houses"],
+    #tab-residents:checked ~ .tabs label[for="tab-residents"],
+    #tab-guards:checked ~ .tabs label[for="tab-guards"],
+    #tab-rules:checked ~ .tabs label[for="tab-rules"] { color: var(--purple); font-weight: 700; border-bottom-color: var(--purple); }
+
+    .search-gap { margin-bottom: 16px; }
+    .table a { color: var(--purple); font-weight: 700; text-decoration: none; }
+    .note { font-size: 12px; color: var(--muted); margin-top: 10px; }
+
+    .rules-grid { display: grid; grid-template-columns: 1.6fr 1fr; gap: 24px; align-items: start; }
+    .rule-field { margin-bottom: 14px; }
+    .rule-field label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 6px; }
+    .save-info h3 { font-size: 14px; margin-bottom: 10px; color: var(--ink); }
+    .save-info ul { padding-left: 18px; font-size: 12px; line-height: 1.7; }
+    .save-info .small { background: var(--white); border-radius: 8px; padding: 10px 12px; margin-top: 14px; font-size: 11px; }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-logo">E</span> EstateGate</div>
+      <nav class="nav">
+        <a href="home.html">Home</a>
+        <a href="visit-history.html">Visit history</a>
+        <a href="../guard/visitors-inside.html">Visitors inside <span class="badge badge-green">1</span></a>
+        <a href="blocked-visitors.html">Blocked visitors</a>
+        <a href="estate-settings.html" class="active">Estate setup</a>
+        <a href="activity-log.html">Activity log</a>
+        <a href="help-and-support.html">Help and support</a>
+      </nav>
+      <a href="adminprofile.html" class="user-box" style="text-decoration:none;color:inherit;"><strong>Mrs. Eze</strong><br>My profile</a>
+    </aside>
+
+    <main class="main">
+      <div class="page-head">
+        <div>
+          <h1>Estate setup</h1>
+          <p>Residents, guards and the estate rules.</p>
         </div>
-            <body>
-        <div class="estate-container">
-    <header class="estate-header">
-        <h2>Estate setup</h2>
-    </header>
-    <nav class="estate-nav">
-        <a href="#">Houses</a>
-        <a href="#">Residents</a>
-        <a href="#">Gaurds</a>
-        <a href="#"> Rules</a>
-    </nav>
-    <section class="rules-section">
-        <h2>Estate Rules</h2>
-    <div class="rule-item">
-        <label for="visitors-validility">visitor code validility</label>
-        <input type="number"
-        id="visitor-validility">
-    </div>
-    <button type="button"
-            class="save-rule-btn">
-             save Rules
-        </button>
-    </div>
-    </section>
-    </div>
-    </body>
+        <a href="#" class="btn">Add resident</a>
+      </div>
+
+      <!-- Tab controls (pure CSS, no JavaScript) -->
+      <input type="radio" name="tab" id="tab-houses" class="tab-input">
+      <input type="radio" name="tab" id="tab-residents" class="tab-input" checked>
+      <input type="radio" name="tab" id="tab-guards" class="tab-input">
+      <input type="radio" name="tab" id="tab-rules" class="tab-input">
+
+      <div class="tabs">
+        <label for="tab-houses">Houses</label>
+        <label for="tab-residents">Residents</label>
+        <label for="tab-guards">Guards</label>
+        <label for="tab-rules">Rules</label>
+      </div>
+
+      <div class="panels">
+
+        <!-- Houses -->
+        <section class="panel panel-houses">
+          <input class="input search search-gap" type="text" placeholder="Search house or resident">
+          <table class="table">
+            <thead>
+              <tr><th>House</th><th>Resident</th><th>Status</th><th></th></tr>
+            </thead>
+            <tbody>
+              <tr><td>House 3</td><td>Funke A.</td><td><span class="badge badge-green">Active</span></td><td><a href="#">Edit</a></td></tr>
+              <tr><td>House 7</td><td>Emeka O.</td><td><span class="badge badge-green">Active</span></td><td><a href="#">Edit</a></td></tr>
+              <tr><td>House 9</td><td>Hauwa M.</td><td><span class="badge badge-purple">Invited</span></td><td><a href="#">Edit</a></td></tr>
+              <tr><td>House 12</td><td>Kelechi N.</td><td><span class="badge badge-grey">Deactivated</span></td><td><a href="#">Edit</a></td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- Residents -->
+        <section class="panel panel-residents">
+          <input class="input search search-gap" type="text" placeholder="Search name, house or phone">
+          <table class="table">
+            <thead>
+              <tr><th>Resident</th><th>House</th><th>Phone</th><th>Status</th><th></th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Funke A.</strong></td><td>House 3</td><td>Ends 2208</td><td><span class="badge badge-green">Active</span></td><td><a href="#">Edit</a></td></tr>
+              <tr><td><strong>Emeka O.</strong></td><td>House 7</td><td>Ends 9031</td><td><span class="badge badge-green">Active</span></td><td><a href="#">Edit</a></td></tr>
+              <tr><td><strong>Hauwa M.</strong></td><td>House 9</td><td>Ends 5567</td><td><span class="badge badge-purple">Invited</span></td><td><a href="#">Edit</a></td></tr>
+              <tr><td><strong>Kelechi N.</strong></td><td>House 12</td><td>Ends 1740</td><td><span class="badge badge-grey">Deactivated</span></td><td><a href="#">Edit</a></td></tr>
+            </tbody>
+          </table>
+          <p class="note">Invited means they have not signed up yet. Deactivate someone when they move out. Their old visits stay in the history.</p>
+        </section>
+
+        <!-- Guards -->
+        <section class="panel panel-guards">
+          <input class="input search search-gap" type="text" placeholder="Search guard name or phone">
+          <table class="table">
+            <thead>
+              <tr><th>Guard</th><th>Role</th><th>Status</th><th></th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Musa</strong></td><td>Gate guard</td><td><span class="badge badge-green">Active</span></td><td><a href="#">Edit</a></td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- Rules -->
+        <section class="panel panel-rules">
+          <div class="rules-grid">
+            <form>
+              <div class="rule-field">
+                <label for="code-valid">Code valid for</label>
+                <select id="code-valid" class="input">
+                  <option>1 day</option>
+                  <option>2 days</option>
+                  <option>1 week</option>
+                </select>
+              </div>
+              <div class="rule-field">
+                <label for="walkin-wait">Wait for a walk-in reply</label>
+                <select id="walkin-wait" class="input">
+                  <option>3 minutes</option>
+                  <option>2 minutes</option>
+                  <option>5 minutes</option>
+                </select>
+              </div>
+              <div class="rule-field">
+                <label for="keep-records">Keep visit records for</label>
+                <select id="keep-records" class="input">
+                  <option>12 months</option>
+                  <option>6 months</option>
+                  <option>24 months</option>
+                </select>
+              </div>
+              <div class="rule-field">
+                <label for="who-block">Who can block a visitor</label>
+                <select id="who-block" class="input">
+                  <option>Residents for their house, admins for the estate</option>
+                  <option>Admins only</option>
+                </select>
+              </div>
+              <button type="submit" class="btn btn-block">Save rules</button>
+            </form>
+
+            <aside class="info save-info">
+              <h3>What happens when you save</h3>
+              <ul>
+                <li>New passes follow the new rule. Passes already made keep the old one.</li>
+                <li>Guards get the new walk-in wait straight away.</li>
+                <li>The change is logged with your name and the time.</li>
+              </ul>
+              <div class="small">These are suggested starting values. Check them with the team.</div>
+            </aside>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+</body>
 </html>
