@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EstateGate - All pages</title>
+  <link rel="stylesheet" href="src/css/style.css">
+  <style>
+    body { padding: 32px 40px; max-width: 1000px; margin: 0 auto; }
+    h1 { font-size: 28px; margin-bottom: 6px; }
+    .lead { color: var(--muted); margin-bottom: 28px; }
+    .group { margin-bottom: 28px; }
+    .group h2 { font-size: 16px; margin-bottom: 10px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+    .grid a { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; background: var(--white); border: 1px solid var(--border); border-radius: 10px; color: var(--ink); text-decoration: none; font-size: 13px; }
+    .grid a:hover { border-color: var(--purple); }
+  </style>
+</head>
+<body>
+  <div class="brand"><span class="brand-logo">E</span> EstateGate</div>
+  <h1>All pages</h1>
+  <p class="lead">Every screen built so far. "Coming soon" pages are placeholders until the designs are built.</p>
+
+  <section class="group">
+    <h2>Authentication</h2>
+    <div class="grid">
+      <a href="src/pages/auth/login.html">Log in <span class="badge badge-green">Built</span></a>
+      <a href="src/pages/auth/reset-password.html">Reset password <span class="badge badge-green">Built</span></a>
+      <a href="src/pages/auth/verify-otp.html">Verify code <span class="badge badge-green">Built</span></a>
+      <a href="src/pages/auth/new-password.html">New password <span class="badge badge-green">Built</span></a>
+      <a href="src/pages/auth/signup.html">Sign up <span class="badge badge-grey">Coming soon</span></a>
+      <a href="src/pages/auth/splash.html">Splash <span class="badge badge-grey">Coming soon</span></a>
+    </div>
+  </section>
+
+  <section class="group">
+    <h2>Admin</h2>
+    <div class="grid">
+      <a href="src/pages/admin/home.html">Home <span class="badge badge-green">Built</span></a>
+      <a href="src/pages/admin/activity-log.html">Activity log <span class="badge badge-green">Built</span></a>
+      <a href="src/pages/admin/adminprofile.html">My profile <span class="badge badge-green">Built</span></a>
+      <a href="src/pages/admin/estate-settings.html">Estate setup <span class="badge badge-green">Built</span></a>
+      <a href="src/pages/admin/help-and-support.html">Help and support <span class="badge badge-green">Built</span></a>
+      <a href="src/pages/admin/blocked-visitors.html">Blocked visitors <span class="badge badge-purple">In progress</span></a>
+    </div>
+  </section>
+
+  <section class="group">
+    <h2>Guard</h2>
+    <div class="grid">
+      <a href="src/pages/guard/scan-visitor.html">Scan visitor <span class="badge badge-green">Built</span></a>
+      <a href="src/pages/guard/visitors-inside.html">Visitors inside <span class="badge badge-purple">In progress</span></a>
+      <a href="src/pages/guard/log-exit.html">Log exit <span class="badge badge-grey">Coming soon</span></a>
+      <a href="src/pages/guard/visitor-approved.html">Visitor approved <span class="badge badge-grey">Coming soon</span></a>
+    </div>
+  </section>
+
+  <section class="group">
+    <h2>Resident</h2>
+    <div class="grid">
+      <a href="src/pages/resident/residenceprofile.html">My profile <span class="badge badge-green">Built</span></a>
+      <a href="src/pages/resident/dashboard.html">Dashboard <span class="badge badge-grey">Coming soon</span></a>
+      <a href="src/pages/resident/create-pass.html">Create visitor pass <span class="badge badge-grey">Coming soon</span></a>
+      <a href="src/pages/resident/qr-pass.html">QR pass <span class="badge badge-grey">Coming soon</span></a>
+      <a href="src/pages/resident/approve-visitor.html">Approve visitor <span class="badge badge-grey">Coming soon</span></a>
+      <a href="src/pages/resident/history.html">Visit history <span class="badge badge-grey">Coming soon</span></a>
+    </div>
+  </section>
+</body>
+</html>
