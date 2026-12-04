@@ -1,25 +1,168 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>EstateGate - qr pass</title>
+  <title>EstateGate - Visitor pass</title>
   <link rel="stylesheet" href="../../css/style.css">
+  <script src="../../js/store.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
-    .soon { min-height: 100vh; display: grid; place-items: center; text-align: center; padding: 24px; }
-    .soon h1 { font-size: 28px; text-transform: capitalize; margin: 16px 0 8px; }
-    .soon p { color: var(--muted); margin-bottom: 20px; }
-    .soon .brand { justify-content: center; margin-bottom: 0; }
+    /* Styles used only on this page */
+    [hidden] { display: none !important; }
+    .pass-layout { display: grid; grid-template-columns: minmax(260px, 340px) minmax(300px, 460px); gap: 32px; align-items: start; }
+    .qr-card { background: var(--white); border: 1px solid var(--border); border-radius: 14px; padding: 24px; text-align: center; }
+    #qr-box { display: grid; place-items: center; min-height: 200px; margin-bottom: 16px; }
+    #qr-box img, #qr-box canvas { max-width: 100%; }
+    .big-code { font-size: 32px; font-weight: 800; letter-spacing: 4px; }
+    .code-label { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 18px 0; }
+    .fact { background: #F4F4F5; border-radius: 10px; padding: 12px 14px; }
+    .fact span { display: block; color: var(--muted); font-size: 12px; margin-bottom: 6px; }
+    .fact strong { font-size: 14px; }
+    .person { display: flex; justify-content: space-between; align-items: flex-start; }
+    .person h2 { font-size: 26px; }
+    .person p { color: var(--muted); margin-top: 4px; }
+    .actions { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+    .actions .btn { padding: 13px 16px; }
+    .back { display: inline-block; margin-top: 18px; color: var(--purple); font-weight: 700; font-size: 13px; text-decoration: none; }
+    .toast { min-height: 20px; margin-top: 12px; font-size: 13px; font-weight: 600; color: var(--green); }
+    .missing { background: var(--white); border: 1px solid var(--border); border-radius: 12px; padding: 32px; text-align: center; max-width: 480px; }
+    .missing .btn { margin-top: 14px; }
+    @media (max-width: 900px) { .pass-layout { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
-  <main class="soon">
-    <div>
-      <div class="brand"><span class="brand-logo">E</span> EstateGate</div>
-      <h1>qr pass</h1>
-      <p>This page is coming soon.</p>
-      <a class="btn" href="/src/pages/auth/login.html">Back to log in</a>
-    </div>
-  </main>
+  <div class="layout">
+    <aside class="sidebar">
+      <a href="dashboard.html" class="brand" style="text-decoration:none;color:inherit;"><span class="brand-logo">E</span> EstateGate</a>
+      <nav class="nav">
+        <a href="create-pass.html">New visitor pass</a>
+        <a href="dashboard.html" class="active">My passes</a>
+        <a href="approve-visitor.html">Walk-in requests <span id="walkin-badge" class="badge badge-purple" hidden>0</span></a>
+      </nav>
+      <a href="residenceprofile.html" class="user-box" style="text-decoration:none;color:inherit;"><strong>Ada O.</strong><br>My profile</a>
+    </aside>
+
+    <main class="main">
+      <div class="page-head">
+        <div>
+          <h1>Visitor pass</h1>
+          <p>Share this code or QR with your visitor.</p>
+        </div>
+      </div>
+
+      <div id="missing" class="missing" hidden>
+        <strong>We could not find that pass.</strong>
+        <p style="color:var(--muted);margin-top:6px;">It may have been removed.</p>
+        <a href="dashboard.html" class="btn">Back to my passes</a>
+      </div>
+
+      <div id="view" class="pass-layout" hidden>
+        <section class="qr-card">
+          <div id="qr-box"></div>
+          <div id="big-code" class="big-code"></div>
+          <div class="code-label">Show this at the gate, or tell the guard the code</div>
+        </section>
+
+        <section>
+          <div class="person">
+            <div>
+              <h2 id="p-name"></h2>
+              <p id="p-purpose"></p>
+            </div>
+            <span id="p-status" class="badge"></span>
+          </div>
+
+          <div class="facts">
+            <div class="fact"><span>Visiting</span><strong>House 12</strong></div>
+            <div class="fact"><span>Phone</span><strong id="p-phone"></strong></div>
+            <div class="fact"><span>Starts</span><strong id="p-from"></strong></div>
+            <div class="fact"><span>Valid until</span><strong id="p-until"></strong></div>
+          </div>
+
+          <div class="actions">
+            <a id="share" class="btn btn-block" style="text-align:center;" href="#" target="_blank" rel="noopener">Share on WhatsApp</a>
+            <button type="button" id="copy" class="btn btn-light btn-block">Copy code</button>
+            <button type="button" id="cancel" class="btn btn-outline btn-block">Cancel this pass</button>
+          </div>
+          <p id="toast" class="toast" role="status" aria-live="polite"></p>
+          <a href="dashboard.html" class="back">&larr; Back to my passes</a>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const id = new URLSearchParams(window.location.search).get("id");
+    const passes = EG.load(EG.KEYS.passes);
+    const pass = passes.find(p => p.id === id);
+    const toast = document.getElementById("toast");
+    let toastTimer;
+
+    function showToast(message) {
+      toast.textContent = message;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { toast.textContent = ""; }, 4000);
+    }
+
+    function render() {
+      const status = EG.passStatus(pass);
+      const code = EG.formatCode(pass.code);
+
+      document.getElementById("p-name").textContent = pass.visitor;
+      document.getElementById("p-purpose").textContent = pass.purpose + " pass";
+      document.getElementById("p-phone").textContent = pass.phone || "Not given";
+      document.getElementById("p-from").textContent = EG.formatWhen(pass.validFrom);
+      document.getElementById("p-until").textContent = EG.formatWhen(pass.validUntil);
+      document.getElementById("big-code").textContent = code;
+
+      const badge = document.getElementById("p-status");
+      badge.className = "badge " + EG.PASS_BADGE[status];
+      badge.textContent = EG.PASS_LABEL[status];
+
+      // Make the QR code (needs internet to load the QR library)
+      const qrBox = document.getElementById("qr-box");
+      qrBox.innerHTML = "";
+      if (typeof QRCode !== "undefined") {
+        new QRCode(qrBox, { text: "ESTATEGATE:" + pass.code, width: 200, height: 200 });
+      } else {
+        qrBox.textContent = "The QR code could not load. Use the code below.";
+      }
+      qrBox.style.opacity = status === "active" ? "1" : "0.35";
+
+      const message =
+        "Hello " + pass.visitor + ", your EstateGate access code for House 12 is " + code +
+        ". Show it to the guard at the gate. Valid until " + EG.formatWhen(pass.validUntil) + ".";
+      document.getElementById("share").href = "https://wa.me/?text=" + encodeURIComponent(message);
+
+      document.getElementById("cancel").hidden = status !== "active";
+    }
+
+    document.getElementById("copy").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(pass.code);
+        showToast("Code copied.");
+      } catch (error) {
+        showToast("Could not copy. The code is " + EG.formatCode(pass.code) + ".");
+      }
+    });
+
+    document.getElementById("cancel").addEventListener("click", () => {
+      if (!window.confirm("Cancel this pass? The code will stop working.")) return;
+      pass.status = "cancelled";
+      EG.save(EG.KEYS.passes, passes);
+      render();
+      showToast("Pass cancelled.");
+    });
+
+    if (!pass) {
+      document.getElementById("missing").hidden = false;
+    } else {
+      document.getElementById("view").hidden = false;
+      render();
+    }
+    EG.refreshBadges();
+  </script>
 </body>
 </html>

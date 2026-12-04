@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EstateGate - Visit history</title>
+  <link rel="stylesheet" href="../../css/style.css">
+  <style>
+    /* Styles used only on this page */
+    .search {
+      margin-bottom: 14px;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 4px;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--white);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-family: var(--font);
+    }
+
+    select.chip {
+      cursor: pointer;
+    }
+
+    .table tbody tr {
+      cursor: pointer;
+    }
+
+    .table tbody tr:hover {
+      background: var(--lavender);
+    }
+
+    .table td a {
+      color: var(--ink);
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .note {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 12px;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 28px;
+      color: var(--muted);
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-top: 12px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <a href="home.html" class="brand" style="text-decoration:none;color:inherit;"><span class="brand-logo">E</span>
+        EstateGate</a>
+      <nav class="nav">
+        <a href="./home.html">Home</a>
+        <a href="./visit-history.html" class="active">Visit history</a>
+        <a href="../guard/visitors-inside.html">Visitors inside <span id="nav-badge"
+            class="badge badge-green">1</span></a>
+        <a href="./blocked-visitors.html">Blocked visitors</a>
+        <a href="./estate-settings.html">Estate setup</a>
+        <a href="./activity-log.html">Activity log</a>
+        <a href="./help-and-support.html">Help and support</a>
+      </nav>
+      <a href="./adminprofile.html" class="user-box" style="text-decoration:none;color:inherit;"><strong>Mrs.
+          Eze</strong><br>My profile</a>
+    </aside>
+
+    <main class="main">
+      <div class="page-head">
+        <div>
+          <h1>Visit history</h1>
+          <p>Look up who came in and when.</p>
+        </div>
+        <button type="button" id="export" class="btn btn-light">Export report</button>
+      </div>
+
+      <input id="search" class="input search" type="search" placeholder="Search name, house, phone or code"
+        aria-label="Search name, house, phone or code" autocomplete="off">
+
+      <div class="chip-row">
+        <span class="chip">Today</span>
+        <select id="f-house" class="chip" aria-label="Filter by house">
+          <option value="">All houses</option>
+        </select>
+        <select id="f-type" class="chip" aria-label="Filter by type">
+          <option value="">All types</option>
+        </select>
+        <select id="f-outcome" class="chip" aria-label="Filter by outcome">
+          <option value="">All outcomes</option>
+        </select>
+      </div>
+
+      <section class="stats" aria-label="Today's totals">
+        <div class="stat"><span>Visits today</span><strong id="stat-visits">4</strong></div>
+        <div class="stat green"><span>Inside now</span><strong id="stat-inside" style="color:var(--green);">1</strong>
+        </div>
+        <div class="stat red"><span>Refused today</span><strong id="stat-refused" style="color:var(--red);">1</strong>
+        </div>
+      </section>
+
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Visitor</th>
+            <th>House</th>
+            <th>Type</th>
+            <th>In</th>
+            <th>Out</th>
+            <th>Outcome</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+
+      <p id="empty" class="empty" hidden>No visit matches your search.</p>
+      <p id="note" class="note"></p>
+    </main>
+  </div>
+
+  <script src="../../js/visit-data.js"></script>
+  <script>
+    const rows = document.getElementById("rows");
+    const search = document.getElementById("search");
+    const fHouse = document.getElementById("f-house");
+    const fType = document.getElementById("f-type");
+    const fOutcome = document.getElementById("f-outcome");
+    const emptyMessage = document.getElementById("empty");
+    let shownVisits = VISITS;
+
+    function addOption(select, value, label) {
+      const option = document.createElement("option");
+      option.value = value;
+      option.textContent = label;
+      select.appendChild(option);
+    }
+
+    // Fill the filter dropdowns from the data
+    [...new Set(VISITS.map(v => v.house))].sort().forEach(h => addOption(fHouse, h, h));
+    [...new Set(VISITS.map(v => v.type))].sort().forEach(t => addOption(fType, t, t));
+    Object.keys(STATUS_LABEL).forEach(s => addOption(fOutcome, s, STATUS_LABEL[s]));
+
+    function addCell(tr, text) {
+      const td = document.createElement("td");
+      td.textContent = text;
+      tr.appendChild(td);
+      return td;
+    }
+
+    function render() {
+      const q = search.value.trim().toLowerCase();
+
+      shownVisits = VISITS.filter(v => {
+        const text = [v.name, v.house, v.type, v.code, v.code.replace(/\s/g, "")].join(" ").toLowerCase();
+        return text.includes(q) &&
+          (!fHouse.value || v.house === fHouse.value) &&
+          (!fType.value || v.type === fType.value) &&
+          (!fOutcome.value || v.status === fOutcome.value);
+      });
+
+      rows.innerHTML = "";
+      shownVisits.forEach(v => {
+        const tr = document.createElement("tr");
+        const detailsUrl = "visit-details.html?id=" + v.id;
+
+        const nameCell = document.createElement("td");
+        const link = document.createElement("a");
+        link.href = detailsUrl;
+        link.textContent = v.name;
+        nameCell.appendChild(link);
+        tr.appendChild(nameCell);
+
+        addCell(tr, v.house);
+        addCell(tr, v.type);
+        addCell(tr, v.inTime);
+        addCell(tr, v.outTime);
+
+        const outcomeCell = document.createElement("td");
+        const badge = document.createElement("span");
+        badge.className = "badge " + STATUS_BADGE[v.status];
+        badge.textContent = STATUS_LABEL[v.status];
+        outcomeCell.appendChild(badge);
+        tr.appendChild(outcomeCell);
+
+        tr.addEventListener("click", () => { window.location.href = detailsUrl; });
+        rows.appendChild(tr);
+      });
+
+      emptyMessage.hidden = shownVisits.length > 0;
+    }
+
+    // Totals come from the data, not typed in by hand
+    const insideNow = VISITS.filter(v => v.status === "inside").length;
+    document.getElementById("stat-visits").textContent = VISITS.length;
+    document.getElementById("stat-inside").textContent = insideNow;
+    document.getElementById("stat-refused").textContent = VISITS.filter(v => v.status === "refused").length;
+    document.getElementById("nav-badge").textContent = insideNow;
+    document.getElementById("nav-badge").hidden = insideNow === 0;
+    document.getElementById("note").textContent = VISITS.length + " visits today. Click one to see the details.";
+
+    document.getElementById("export").addEventListener("click", () => {
+      const header = ["Visitor", "House", "Type", "In", "Out", "Outcome"];
+      const data = shownVisits.map(v => [v.name, v.house, v.type, v.inTime, v.outTime, STATUS_LABEL[v.status]]);
+      downloadCsv("visit-history.csv", [header, ...data]);
+    });
+
+    [search, fHouse, fType, fOutcome].forEach(el => el.addEventListener("input", render));
+    render();
+  </script>
+</body>
+
+</html>

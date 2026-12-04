@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EstateGate - Visit details</title>
+  <link rel="stylesheet" href="../../css/style.css">
+  <style>
+    /* Styles used only on this page */
+    .details-grid {
+      display: grid;
+      grid-template-columns: minmax(280px, 380px) minmax(320px, 540px);
+      gap: 36px;
+      align-items: start;
+    }
+
+    .list-pane h1 {
+      font-size: 26px;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .visitor-list {
+      margin-top: 14px;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .visitor-list a {
+      display: block;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      color: var(--ink);
+      font-weight: 600;
+      font-size: 13px;
+      text-decoration: none;
+    }
+
+    .visitor-list a:last-child {
+      border-bottom: 0;
+    }
+
+    .visitor-list a:hover {
+      background: var(--lavender);
+    }
+
+    .visitor-list a.selected {
+      background: var(--lavender);
+    }
+
+    .list-empty {
+      padding: 16px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .detail-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .detail-top h2 {
+      font-size: 20px;
+    }
+
+    .close {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: var(--purple-light);
+      color: var(--purple);
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      text-decoration: none;
+    }
+
+    .person {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-top: 18px;
+    }
+
+    .person h3 {
+      font-size: 26px;
+    }
+
+    .person p {
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .facts {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .fact {
+      background: #F4F4F5;
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+
+    .fact span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+
+    .fact strong {
+      font-size: 14px;
+    }
+
+    .happened {
+      margin: 24px 0 12px;
+      font-size: 15px;
+    }
+
+    .timeline {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .timeline li {
+      display: flex;
+      gap: 10px;
+      font-size: 13px;
+      align-items: flex-start;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-top: 4px;
+      flex-shrink: 0;
+    }
+
+    .dot.purple {
+      background: var(--purple);
+    }
+
+    .dot.green {
+      background: #22C55E;
+    }
+
+    .dot.gray {
+      background: #A1A1AA;
+    }
+
+    .dot.red {
+      background: var(--red);
+    }
+
+    .actions {
+      margin-top: 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .actions .btn {
+      padding: 14px 16px;
+    }
+
+    .toast {
+      min-height: 20px;
+      margin-top: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--green);
+    }
+
+    @media (max-width: 900px) {
+      .details-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <a href="home.html" class="brand" style="text-decoration:none;color:inherit;"><span class="brand-logo">E</span>
+        EstateGate</a>
+      <nav class="nav">
+        <a href="./home.html">Home</a>
+        <a href="./visit-history.html" class="active">Visit history</a>
+        <a href="../guard/visitors-inside.html">Visitors inside <span id="nav-badge"
+            class="badge badge-green">1</span></a>
+        <a href="./blocked-visitors.html">Blocked visitors</a>
+        <a href="./estate-settings.html">Estate setup</a>
+        <a href="./activity-log.html">Activity log</a>
+        <a href="./help-and-support.html">Help and support</a>
+      </nav>
+      <a href="./adminprofile.html" class="user-box" style="text-decoration:none;color:inherit;"><strong>Mrs.
+          Eze</strong><br>My profile</a>
+    </aside>
+
+    <main class="main">
+      <div class="details-grid">
+
+        <section class="list-pane">
+          <h1>Visit history</h1>
+          <input id="search" class="input search" type="search" placeholder="Search name, house, phone or code"
+            aria-label="Search name, house, phone or code" autocomplete="off">
+          <div id="visitor-list" class="visitor-list"></div>
+        </section>
+
+        <section class="detail-pane" aria-labelledby="detail-title">
+          <div class="detail-top">
+            <h2 id="detail-title">Visit details</h2>
+            <a class="close" href="visit-history.html" aria-label="Close">&times;</a>
+          </div>
+
+          <div class="person">
+            <div>
+              <h3 id="d-name"></h3>
+              <p id="d-house"></p>
+            </div>
+            <span id="d-status" class="badge"></span>
+          </div>
+
+          <div class="facts">
+            <div class="fact"><span>Type</span><strong id="d-type"></strong></div>
+            <div class="fact"><span>Code</span><strong id="d-code"></strong></div>
+            <div class="fact"><span>Time inside</span><strong id="d-time"></strong></div>
+            <div class="fact"><span>Logged by</span><strong id="d-logged"></strong></div>
+          </div>
+
+          <h3 class="happened">What happened</h3>
+          <ul id="d-timeline" class="timeline"></ul>
+
+          <div class="actions">
+            <button type="button" id="export-visit" class="btn btn-block">Export this visit</button>
+            <button type="button" id="block-visit" class="btn btn-light btn-block">Block this visitor</button>
+          </div>
+          <p id="toast" class="toast" role="status" aria-live="polite"></p>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="../../js/visit-data.js"></script>
+  <script>
+    // Which visit to show comes from the link, e.g. visit-details.html?id=4
+    const params = new URLSearchParams(window.location.search);
+    let current =
+      VISITS.find(v => String(v.id) === params.get("id")) ||
+      VISITS.find(v => v.id === 4) ||
+      VISITS[0];
+
+    const listEl = document.getElementById("visitor-list");
+    const search = document.getElementById("search");
+    const toast = document.getElementById("toast");
+    let toastTimer;
+
+    function showToast(message) {
+      toast.textContent = message;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { toast.textContent = ""; }, 4000);
+    }
+
+    function renderList() {
+      const q = search.value.trim().toLowerCase();
+      const matches = VISITS.filter(v =>
+        [v.name, v.house, v.type, v.code, v.code.replace(/\s/g, "")].join(" ").toLowerCase().includes(q)
+      );
+
+      listEl.innerHTML = "";
+      if (matches.length === 0) {
+        const none = document.createElement("div");
+        none.className = "list-empty";
+        none.textContent = "No visit matches your search.";
+        listEl.appendChild(none);
+        return;
+      }
+
+      matches.forEach(v => {
+        const link = document.createElement("a");
+        link.href = "visit-details.html?id=" + v.id;
+        link.textContent = v.name + " \u00B7 " + v.house;
+        if (v.id === current.id) link.className = "selected";
+        listEl.appendChild(link);
+      });
+    }
+
+    function renderDetails() {
+      document.getElementById("d-name").textContent = current.name;
+      document.getElementById("d-house").textContent = "Visiting " + current.house;
+      const status = document.getElementById("d-status");
+      status.className = "badge " + STATUS_BADGE[current.status];
+      status.textContent = STATUS_LABEL[current.status];
+
+      document.getElementById("d-type").textContent = current.type;
+      document.getElementById("d-code").textContent = current.code;
+      document.getElementById("d-time").textContent = current.timeInside;
+      document.getElementById("d-logged").textContent = current.loggedBy;
+
+      const timeline = document.getElementById("d-timeline");
+      timeline.innerHTML = "";
+      current.timeline.forEach(step => {
+        const li = document.createElement("li");
+        const dot = document.createElement("span");
+        dot.className = "dot " + step.kind;
+        const text = document.createElement("span");
+        text.textContent = step.time + " \u00B7 " + step.text;
+        li.appendChild(dot);
+        li.appendChild(text);
+        timeline.appendChild(li);
+      });
+
+      document.title = "EstateGate - " + current.name;
+    }
+
+    const insideNow = VISITS.filter(v => v.status === "inside").length;
+    const navBadge = document.getElementById("nav-badge");
+    navBadge.textContent = insideNow;
+    navBadge.hidden = insideNow === 0;
+
+    document.getElementById("export-visit").addEventListener("click", () => {
+      downloadCsv("visit-" + current.id + ".csv", [
+        ["Visitor", "House", "Type", "In", "Out", "Outcome", "Code", "Time inside", "Logged by"],
+        [current.name, current.house, current.type, current.inTime, current.outTime,
+        STATUS_LABEL[current.status], current.code, current.timeInside, current.loggedBy]
+      ]);
+    });
+
+    document.getElementById("block-visit").addEventListener("click", () => {
+      if (window.confirm("Block " + current.name + "? They will be refused at the gate.")) {
+        showToast(current.name + " has been blocked.");
+      }
+    });
+
+    search.addEventListener("input", renderList);
+    renderList();
+    renderDetails();
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EstateGate - Blocked visitors</title>
+  <link rel="stylesheet" href="../../css/style.css">
+  <style>
+    /* Styles used only on this page */
+    .search-gap {
+      margin: 16px 0;
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 12px;
+    }
+
+    .note {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 28px;
+      color: var(--muted);
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-top: 12px;
+    }
+
+    .toast {
+      min-height: 20px;
+      margin-top: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--green);
+    }
+
+    dialog {
+      border: 0;
+      border-radius: 12px;
+      padding: 24px;
+      width: 420px;
+      max-width: 92vw;
+      font-family: var(--font);
+    }
+
+    dialog::backdrop {
+      background: rgba(0, 0, 0, 0.4);
+    }
+
+    dialog h2 {
+      font-size: 20px;
+      margin-bottom: 4px;
+    }
+
+    dialog .sub {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 16px;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .dialog-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .dialog-actions .btn {
+      flex: 1;
+    }
+
+    .form-error {
+      color: var(--red);
+      font-size: 12px;
+      min-height: 16px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-logo">E</span> EstateGate</div>
+      <nav class="nav">
+        <a href="./home.html">Home</a>
+        <a href="./visit-history.html">Visit history</a>
+        <a href="../guard/visitors-inside.html">Visitors inside <span class="badge badge-green">1</span></a>
+        <a href="./blocked-visitors.html" class="active">Blocked visitors</a>
+        <a href="./estate-settings.html">Estate setup</a>
+        <a href="./activity-log.html">Activity log</a>
+        <a href="./help-and-support.html">Help and support</a>
+      </nav>
+      <a href="./adminprofile.html" class="user-box" style="text-decoration:none;color:inherit;"><strong>Mrs.
+          Eze</strong><br>My profile</a>
+    </aside>
+
+    <main class="main">
+      <div class="page-head">
+        <div>
+          <h1>Blocked visitors</h1>
+          <p>People who are not allowed in.</p>
+        </div>
+        <button type="button" id="open-dialog" class="btn">Block a visitor</button>
+      </div>
+
+      <div class="info">We check this list every time someone shows a code or asks to come in.</div>
+
+      <input id="search" class="input search search-gap" type="text" placeholder="Search name or phone"
+        autocomplete="off">
+
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Visitor</th>
+            <th>Phone</th>
+            <th>Blocked by</th>
+            <th>Date</th>
+            <th>Reason</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+
+      <p id="empty" class="empty" hidden></p>
+      <p id="count-note" class="note"></p>
+      <p id="toast" class="toast" role="status" aria-live="polite"></p>
+    </main>
+  </div>
+
+  <!-- Block a visitor form -->
+  <dialog id="block-dialog">
+    <form id="block-form" novalidate>
+      <h2>Block a visitor</h2>
+      <p class="sub">They will be refused at the gate until you unblock them.</p>
+
+      <div class="field">
+        <label for="block-name">Name</label>
+        <input id="block-name" class="input" type="text" placeholder="Visitor's name" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="block-phone">Phone number (optional)</label>
+        <input id="block-phone" class="input" type="tel" placeholder="e.g. 08012344412" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="block-reason">Reason</label>
+        <input id="block-reason" class="input" type="text" placeholder="Why are they being blocked?" autocomplete="off">
+      </div>
+      <p id="form-error" class="form-error" role="alert"></p>
+
+      <div class="dialog-actions">
+        <button type="button" id="cancel-dialog" class="btn btn-outline">Cancel</button>
+        <button type="submit" class="btn">Block visitor</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    // Sample data. Later this list can come from the backend instead.
+    let blocked = [
+      { id: 1, name: "Tunde K.", phone: "Ends 4412", by: "House 3", date: "20 Nov", reason: "Repeated trouble at the gate" },
+      { id: 2, name: "Unknown rider", phone: "Not given", by: "Admin", date: "18 Nov", reason: "Suspicious delivery" }
+    ];
+    let nextId = 3;
+
+    const rows = document.getElementById("rows");
+    const searchInput = document.getElementById("search");
+    const emptyMessage = document.getElementById("empty");
+    const countNote = document.getElementById("count-note");
+    const toast = document.getElementById("toast");
+    const dialog = document.getElementById("block-dialog");
+    const form = document.getElementById("block-form");
+    const formError = document.getElementById("form-error");
+    let toastTimer;
+
+    function showToast(message) {
+      toast.textContent = message;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { toast.textContent = ""; }, 4000);
+    }
+
+    function addCell(tr, text) {
+      const td = document.createElement("td");
+      td.textContent = text;
+      tr.appendChild(td);
+      return td;
+    }
+
+    function render() {
+      const query = searchInput.value.trim().toLowerCase();
+      const shown = blocked.filter(b =>
+        b.name.toLowerCase().includes(query) || b.phone.toLowerCase().includes(query)
+      );
+
+      rows.innerHTML = "";
+
+      shown.forEach(b => {
+        const tr = document.createElement("tr");
+
+        const nameCell = addCell(tr, b.name);
+        nameCell.style.fontWeight = "700";
+        addCell(tr, b.phone);
+        addCell(tr, b.by);
+        addCell(tr, b.date);
+        addCell(tr, b.reason);
+
+        const actionCell = document.createElement("td");
+        actionCell.style.textAlign = "right";
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "btn btn-light btn-sm";
+        button.textContent = "Unblock";
+        button.addEventListener("click", () => unblock(b.id));
+        actionCell.appendChild(button);
+        tr.appendChild(actionCell);
+
+        rows.appendChild(tr);
+      });
+
+      if (blocked.length === 0) {
+        emptyMessage.textContent = "No one is blocked right now.";
+        emptyMessage.hidden = false;
+      } else if (shown.length === 0) {
+        emptyMessage.textContent = "No blocked visitor matches your search.";
+        emptyMessage.hidden = false;
+      } else {
+        emptyMessage.hidden = true;
+      }
+
+      const total = blocked.length;
+      countNote.textContent =
+        total + (total === 1 ? " person" : " people") +
+        " blocked. Residents can block for their own house. Admins can block for the whole estate.";
+    }
+
+    function unblock(id) {
+      const person = blocked.find(b => b.id === id);
+      if (!person) return;
+      if (!window.confirm("Unblock " + person.name + "? They will be allowed in again.")) return;
+      blocked = blocked.filter(b => b.id !== id);
+      render();
+      showToast(person.name + " has been unblocked.");
+    }
+
+    // Open and close the "Block a visitor" form
+    document.getElementById("open-dialog").addEventListener("click", () => {
+      form.reset();
+      formError.textContent = "";
+      dialog.showModal();
+    });
+    document.getElementById("cancel-dialog").addEventListener("click", () => dialog.close());
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const name = document.getElementById("block-name").value.trim();
+      const phone = document.getElementById("block-phone").value.trim();
+      const reason = document.getElementById("block-reason").value.trim();
+
+      if (!name || !reason) {
+        formError.textContent = "Please enter the visitor's name and a reason.";
+        return;
+      }
+
+      const digits = phone.replace(/\D/g, "");
+      blocked.unshift({
+        id: nextId++,
+        name: name,
+        phone: digits.length >= 4 ? "Ends " + digits.slice(-4) : "Not given",
+        by: "Admin",
+        date: new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short" }),
+        reason: reason
+      });
+
+      dialog.close();
+      render();
+      showToast(name + " has been blocked.");
+    });
+
+    searchInput.addEventListener("input", render);
+    render();
+  </script>
+</body>
+
+</html>

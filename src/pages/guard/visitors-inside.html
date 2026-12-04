@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EstateGate - Visitors inside</title>
+  <link rel="stylesheet" href="../../css/style.css">
+  <script src="../../js/store.js"></script>
+  <style>
+    /* Styles used only on this page */
+    [hidden] {
+      display: none !important;
+    }
+
+    .inside-stat {
+      min-width: 120px;
+    }
+
+    .search-gap {
+      margin-bottom: 16px;
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 12px;
+    }
+
+    .table td .badge {
+      margin-left: 8px;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 28px;
+      color: var(--muted);
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-top: 12px;
+    }
+
+    .toast {
+      min-height: 20px;
+      margin-top: 14px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--green);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <a href="./scan-visitor.html" class="brand" style="text-decoration:none;color:inherit;"><span
+          class="brand-logo">E</span> EstateGate</a>
+      <nav class="nav">
+        <a href="./scan-visitor.html">Scan visitor</a>
+        <a href="./visitors-inside.html" class="active">Visitors inside <span id="inside-badge"
+            class="badge badge-green" hidden>0</span></a>
+        <a href="./log-exit.html">Log exit</a>
+      </nav>
+      <a href="../auth/login.html" class="user-box"
+        style="text-decoration:none;color:inherit;"><strong>Musa</strong><br>Gate guard &middot; Log out</a>
+    </aside>
+
+    <main class="main">
+      <div class="page-head">
+        <div>
+          <h1>Visitors inside</h1>
+          <p>Everyone who is in the estate right now.</p>
+        </div>
+        <div class="stat green inside-stat">
+          <span>Inside now</span>
+          <strong id="inside-count">0</strong>
+        </div>
+      </div>
+
+      <input id="search" class="input search search-gap" type="search" placeholder="Search name or house"
+        autocomplete="off">
+
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Visitor</th>
+            <th>House</th>
+            <th>Type</th>
+            <th>In since</th>
+            <th>Time inside</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+
+      <p id="empty" class="empty" hidden></p>
+      <p id="toast" class="toast" role="status" aria-live="polite"></p>
+    </main>
+  </div>
+
+  <script>
+    const rows = document.getElementById("rows");
+    const search = document.getElementById("search");
+    const emptyBox = document.getElementById("empty");
+    const toast = document.getElementById("toast");
+    let toastTimer;
+
+    function showToast(message) {
+      toast.textContent = message;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { toast.textContent = ""; }, 4000);
+    }
+
+    function addCell(tr, text) {
+      const td = document.createElement("td");
+      td.textContent = text;
+      tr.appendChild(td);
+      return td;
+    }
+
+    function render() {
+      const inside = EG.load(EG.KEYS.inside);
+      const q = search.value.trim().toLowerCase();
+      const shown = inside.filter(v => (v.name + " " + v.house).toLowerCase().includes(q));
+
+      rows.innerHTML = "";
+      shown.forEach(v => {
+        const minutes = EG.minutesSince(v.enteredAt);
+        const tr = document.createElement("tr");
+
+        const nameCell = addCell(tr, v.name);
+        nameCell.style.fontWeight = "700";
+        addCell(tr, v.house);
+        addCell(tr, v.type);
+        addCell(tr, EG.formatTime(v.enteredAt));
+
+        const timeCell = addCell(tr, EG.duration(minutes));
+        if (minutes >= 240) {
+          const flag = document.createElement("span");
+          flag.className = "badge badge-red";
+          flag.textContent = "Over 4 hours";
+          timeCell.appendChild(flag);
+        }
+
+        const actionCell = document.createElement("td");
+        actionCell.style.textAlign = "right";
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "btn btn-light btn-sm";
+        button.textContent = "Left";
+        button.addEventListener("click", () => markLeft(v.id));
+        actionCell.appendChild(button);
+        tr.appendChild(actionCell);
+
+        rows.appendChild(tr);
+      });
+
+      document.getElementById("inside-count").textContent = inside.length;
+
+      if (inside.length === 0) {
+        emptyBox.textContent = "No one is inside the estate right now.";
+        emptyBox.hidden = false;
+      } else if (shown.length === 0) {
+        emptyBox.textContent = "No visitor matches your search.";
+        emptyBox.hidden = false;
+      } else {
+        emptyBox.hidden = true;
+      }
+      EG.refreshBadges();
+    }
+
+    function markLeft(id) {
+      const inside = EG.load(EG.KEYS.inside);
+      const visitor = inside.find(v => v.id === id);
+      if (!visitor) return;
+
+      const exits = EG.load(EG.KEYS.exits);
+      exits.unshift(Object.assign({}, visitor, { leftAt: new Date().toISOString() }));
+      EG.save(EG.KEYS.exits, exits);
+      EG.save(EG.KEYS.inside, inside.filter(v => v.id !== id));
+
+      render();
+      showToast(visitor.name + " logged as left.");
+    }
+
+    search.addEventListener("input", render);
+    render();
+  </script>
+</body>
+
+</html>

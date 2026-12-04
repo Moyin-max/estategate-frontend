@@ -1,25 +1,146 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>EstateGate - dashboard</title>
+  <title>EstateGate - My passes</title>
   <link rel="stylesheet" href="../../css/style.css">
+  <script src="../../js/store.js"></script>
   <style>
-    .soon { min-height: 100vh; display: grid; place-items: center; text-align: center; padding: 24px; }
-    .soon h1 { font-size: 28px; text-transform: capitalize; margin: 16px 0 8px; }
-    .soon p { color: var(--muted); margin-bottom: 20px; }
-    .soon .brand { justify-content: center; margin-bottom: 0; }
+    /* Styles used only on this page */
+    [hidden] { display: none !important; }
+    .search-gap { margin: 16px 0; }
+    .table tbody tr { cursor: pointer; }
+    .table tbody tr:hover { background: var(--lavender); }
+    .table td a { color: var(--purple); font-weight: 700; text-decoration: none; }
+    .empty { text-align: center; padding: 32px; color: var(--muted); background: var(--white); border: 1px solid var(--border); border-radius: 10px; margin-top: 12px; }
+    .empty .btn { margin-top: 14px; }
+    .note { font-size: 12px; color: var(--muted); margin-top: 12px; }
   </style>
 </head>
 <body>
-  <main class="soon">
-    <div>
-      <div class="brand"><span class="brand-logo">E</span> EstateGate</div>
-      <h1>dashboard</h1>
-      <p>This page is coming soon.</p>
-      <a class="btn" href="/src/pages/auth/login.html">Back to log in</a>
-    </div>
-  </main>
+  <div class="layout">
+    <aside class="sidebar">
+      <a href="dashboard.html" class="brand" style="text-decoration:none;color:inherit;"><span class="brand-logo">E</span> EstateGate</a>
+      <nav class="nav">
+        <a href="create-pass.html">New visitor pass</a>
+        <a href="dashboard.html" class="active">My passes</a>
+        <a href="approve-visitor.html">Walk-in requests <span id="walkin-badge" class="badge badge-purple" hidden>0</span></a>
+      </nav>
+      <a href="residenceprofile.html" class="user-box" style="text-decoration:none;color:inherit;"><strong>Ada O.</strong><br>My profile</a>
+    </aside>
+
+    <main class="main">
+      <div class="page-head">
+        <div>
+          <h1>My passes</h1>
+          <p>Passes you made for your visitors.</p>
+        </div>
+        <a href="create-pass.html" class="btn">New visitor pass</a>
+      </div>
+
+      <section class="stats" aria-label="Pass totals">
+        <div class="stat green"><span>Active</span><strong id="stat-active" style="color:var(--green);">0</strong></div>
+        <div class="stat"><span>Used</span><strong id="stat-used">0</strong></div>
+        <div class="stat red"><span>Expired or cancelled</span><strong id="stat-ended" style="color:var(--red);">0</strong></div>
+      </section>
+
+      <input id="search" class="input search search-gap" type="search" placeholder="Search visitor name or code" autocomplete="off">
+
+      <table class="table">
+        <thead>
+          <tr><th>Visitor</th><th>Purpose</th><th>Code</th><th>Valid until</th><th>Status</th><th></th></tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+
+      <div id="empty" class="empty" hidden>
+        <span id="empty-text">You have not made any passes yet.</span><br>
+        <a id="empty-btn" href="create-pass.html" class="btn">Make your first pass</a>
+      </div>
+      <p class="note">Click a pass to see its QR code and share it.</p>
+    </main>
+  </div>
+
+  <script>
+    const rows = document.getElementById("rows");
+    const search = document.getElementById("search");
+    const emptyBox = document.getElementById("empty");
+    const emptyText = document.getElementById("empty-text");
+    const emptyBtn = document.getElementById("empty-btn");
+
+    function addCell(tr, text) {
+      const td = document.createElement("td");
+      td.textContent = text;
+      tr.appendChild(td);
+      return td;
+    }
+
+    function render() {
+      const passes = EG.load(EG.KEYS.passes);
+      const q = search.value.trim().toLowerCase();
+
+      const counts = { active: 0, used: 0, ended: 0 };
+      passes.forEach(p => {
+        const s = EG.passStatus(p);
+        if (s === "active") counts.active++;
+        else if (s === "used") counts.used++;
+        else counts.ended++;
+      });
+      document.getElementById("stat-active").textContent = counts.active;
+      document.getElementById("stat-used").textContent = counts.used;
+      document.getElementById("stat-ended").textContent = counts.ended;
+
+      const shown = passes.filter(p =>
+        (p.visitor + " " + p.purpose + " " + p.code + " " + EG.formatCode(p.code)).toLowerCase().includes(q)
+      );
+
+      rows.innerHTML = "";
+      shown.forEach(p => {
+        const status = EG.passStatus(p);
+        const url = "qr-pass.html?id=" + encodeURIComponent(p.id);
+        const tr = document.createElement("tr");
+
+        const nameCell = addCell(tr, p.visitor);
+        nameCell.style.fontWeight = "700";
+        addCell(tr, p.purpose);
+        addCell(tr, EG.formatCode(p.code));
+        addCell(tr, EG.formatWhen(p.validUntil));
+
+        const statusCell = document.createElement("td");
+        const badge = document.createElement("span");
+        badge.className = "badge " + EG.PASS_BADGE[status];
+        badge.textContent = EG.PASS_LABEL[status];
+        statusCell.appendChild(badge);
+        tr.appendChild(statusCell);
+
+        const viewCell = document.createElement("td");
+        const link = document.createElement("a");
+        link.href = url;
+        link.textContent = "View";
+        viewCell.appendChild(link);
+        tr.appendChild(viewCell);
+
+        tr.addEventListener("click", () => { window.location.href = url; });
+        rows.appendChild(tr);
+      });
+
+      if (passes.length === 0) {
+        emptyText.textContent = "You have not made any passes yet.";
+        emptyBtn.hidden = false;
+        emptyBox.hidden = false;
+      } else if (shown.length === 0) {
+        emptyText.textContent = "No pass matches your search.";
+        emptyBtn.hidden = true;
+        emptyBox.hidden = false;
+      } else {
+        emptyBox.hidden = true;
+      }
+    }
+
+    search.addEventListener("input", render);
+    render();
+    EG.refreshBadges();
+  </script>
 </body>
 </html>
