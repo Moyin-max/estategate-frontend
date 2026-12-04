@@ -1,25 +1,142 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>EstateGate - approve visitor</title>
+  <title>EstateGate - Walk-in requests</title>
   <link rel="stylesheet" href="../../css/style.css">
+  <script src="../../js/store.js"></script>
   <style>
-    .soon { min-height: 100vh; display: grid; place-items: center; text-align: center; padding: 24px; }
-    .soon h1 { font-size: 28px; text-transform: capitalize; margin: 16px 0 8px; }
-    .soon p { color: var(--muted); margin-bottom: 20px; }
-    .soon .brand { justify-content: center; margin-bottom: 0; }
+    /* Styles used only on this page */
+    [hidden] { display: none !important; }
+    .section-title { font-size: 16px; margin: 22px 0 10px; }
+    .cards { display: flex; flex-direction: column; gap: 12px; max-width: 760px; }
+    .request { display: flex; justify-content: space-between; align-items: center; gap: 16px; background: var(--white); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; }
+    .request h3 { font-size: 16px; }
+    .request p { color: var(--muted); font-size: 13px; margin-top: 4px; }
+    .buttons { display: flex; gap: 8px; flex-shrink: 0; }
+    .buttons .btn { padding: 10px 18px; }
+    .empty { text-align: center; padding: 28px; color: var(--muted); background: var(--white); border: 1px solid var(--border); border-radius: 10px; max-width: 760px; }
+    .toast { min-height: 20px; margin-top: 14px; font-size: 13px; font-weight: 600; color: var(--green); }
+    @media (max-width: 700px) { .request { flex-direction: column; align-items: flex-start; } }
   </style>
 </head>
 <body>
-  <main class="soon">
-    <div>
-      <div class="brand"><span class="brand-logo">E</span> EstateGate</div>
-      <h1>approve visitor</h1>
-      <p>This page is coming soon.</p>
-      <a class="btn" href="/src/pages/auth/login.html">Back to log in</a>
-    </div>
-  </main>
+  <div class="layout">
+    <aside class="sidebar">
+      <a href="dashboard.html" class="brand" style="text-decoration:none;color:inherit;"><span class="brand-logo">E</span> EstateGate</a>
+      <nav class="nav">
+        <a href="create-pass.html">New visitor pass</a>
+        <a href="dashboard.html">My passes</a>
+        <a href="approve-visitor.html" class="active">Walk-in requests <span id="walkin-badge" class="badge badge-purple" hidden>0</span></a>
+      </nav>
+      <a href="residenceprofile.html" class="user-box" style="text-decoration:none;color:inherit;"><strong>Ada O.</strong><br>My profile</a>
+    </aside>
+
+    <main class="main">
+      <div class="page-head">
+        <div>
+          <h1>Walk-in requests</h1>
+          <p>Someone is at the gate without a pass. Say yes or no.</p>
+        </div>
+      </div>
+
+      <div class="info" style="max-width:760px;">The guard waits about 3 minutes for your answer. If you do not reply, the visitor is not let in.</div>
+
+      <h2 class="section-title">Waiting for you</h2>
+      <div id="pending" class="cards"></div>
+      <p id="pending-empty" class="empty" hidden>No one is waiting at the gate right now.</p>
+
+      <h2 class="section-title">Answered</h2>
+      <div id="answered" class="cards"></div>
+      <p id="answered-empty" class="empty" hidden>You have not answered any requests yet.</p>
+
+      <p id="toast" class="toast" role="status" aria-live="polite"></p>
+    </main>
+  </div>
+
+  <script>
+    const pendingBox = document.getElementById("pending");
+    const answeredBox = document.getElementById("answered");
+    const pendingEmpty = document.getElementById("pending-empty");
+    const answeredEmpty = document.getElementById("answered-empty");
+    const toast = document.getElementById("toast");
+    let toastTimer;
+
+    function showToast(message) {
+      toast.textContent = message;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { toast.textContent = ""; }, 4000);
+    }
+
+    function makeCard(w) {
+      const card = document.createElement("div");
+      card.className = "request";
+
+      const info = document.createElement("div");
+      const name = document.createElement("h3");
+      name.textContent = w.name;
+      const detail = document.createElement("p");
+      detail.textContent = w.purpose + " \u00B7 " + w.phone + " \u00B7 Asked at " + EG.formatTime(w.requestedAt);
+      info.appendChild(name);
+      info.appendChild(detail);
+      card.appendChild(info);
+
+      if (w.status === "pending") {
+        const buttons = document.createElement("div");
+        buttons.className = "buttons";
+
+        const refuse = document.createElement("button");
+        refuse.type = "button";
+        refuse.className = "btn btn-light";
+        refuse.textContent = "Refuse";
+        refuse.addEventListener("click", () => respond(w.id, "refused"));
+
+        const approve = document.createElement("button");
+        approve.type = "button";
+        approve.className = "btn";
+        approve.textContent = "Approve";
+        approve.addEventListener("click", () => respond(w.id, "approved"));
+
+        buttons.appendChild(refuse);
+        buttons.appendChild(approve);
+        card.appendChild(buttons);
+      } else {
+        const badge = document.createElement("span");
+        badge.className = "badge " + (w.status === "approved" ? "badge-green" : "badge-red");
+        badge.textContent = (w.status === "approved" ? "Approved" : "Refused") + " at " + EG.formatTime(w.respondedAt);
+        card.appendChild(badge);
+      }
+      return card;
+    }
+
+    function render() {
+      const list = EG.load(EG.KEYS.walkins).filter(w => (w.house || EG.RESIDENT_HOUSE) === EG.RESIDENT_HOUSE);
+      const pending = list.filter(w => w.status === "pending");
+      const answered = list.filter(w => w.status !== "pending").reverse();
+
+      pendingBox.innerHTML = "";
+      answeredBox.innerHTML = "";
+      pending.forEach(w => pendingBox.appendChild(makeCard(w)));
+      answered.forEach(w => answeredBox.appendChild(makeCard(w)));
+
+      pendingEmpty.hidden = pending.length > 0;
+      answeredEmpty.hidden = answered.length > 0;
+      EG.refreshBadges();
+    }
+
+    function respond(id, status) {
+      const list = EG.load(EG.KEYS.walkins);
+      const request = list.find(w => w.id === id);
+      if (!request) return;
+      request.status = status;
+      request.respondedAt = new Date().toISOString();
+      EG.save(EG.KEYS.walkins, list);
+      render();
+      showToast(request.name + (status === "approved" ? " has been approved. The guard will let them in." : " has been refused."));
+    }
+
+    render();
+  </script>
 </body>
 </html>

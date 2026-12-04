@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,48 +8,121 @@
   <link rel="stylesheet" href="../../css/style.css">
   <style>
     /* Styles used only on this page */
-    .tab-input { display: none; }
-    .tabs { display: flex; gap: 8px; border-bottom: 1px solid var(--border); margin-bottom: 20px; }
-    .tabs label { padding: 10px 16px; font-size: 13px; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; }
-    .tabs label:hover { color: var(--ink); }
+    .tab-input {
+      display: none;
+    }
 
-    .panel { display: none; }
-    #tab-houses:checked ~ .panels .panel-houses,
-    #tab-residents:checked ~ .panels .panel-residents,
-    #tab-guards:checked ~ .panels .panel-guards,
-    #tab-rules:checked ~ .panels .panel-rules { display: block; }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
 
-    #tab-houses:checked ~ .tabs label[for="tab-houses"],
-    #tab-residents:checked ~ .tabs label[for="tab-residents"],
-    #tab-guards:checked ~ .tabs label[for="tab-guards"],
-    #tab-rules:checked ~ .tabs label[for="tab-rules"] { color: var(--purple); font-weight: 700; border-bottom-color: var(--purple); }
+    .tabs label {
+      padding: 10px 16px;
+      font-size: 13px;
+      color: var(--muted);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+    }
 
-    .search-gap { margin-bottom: 16px; }
-    .table a { color: var(--purple); font-weight: 700; text-decoration: none; }
-    .note { font-size: 12px; color: var(--muted); margin-top: 10px; }
+    .tabs label:hover {
+      color: var(--ink);
+    }
 
-    .rules-grid { display: grid; grid-template-columns: 1.6fr 1fr; gap: 24px; align-items: start; }
-    .rule-field { margin-bottom: 14px; }
-    .rule-field label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 6px; }
-    .save-info h3 { font-size: 14px; margin-bottom: 10px; color: var(--ink); }
-    .save-info ul { padding-left: 18px; font-size: 12px; line-height: 1.7; }
-    .save-info .small { background: var(--white); border-radius: 8px; padding: 10px 12px; margin-top: 14px; font-size: 11px; }
+    .panel {
+      display: none;
+    }
+
+    #tab-houses:checked~.panels .panel-houses,
+    #tab-residents:checked~.panels .panel-residents,
+    #tab-guards:checked~.panels .panel-guards,
+    #tab-rules:checked~.panels .panel-rules {
+      display: block;
+    }
+
+    #tab-houses:checked~.tabs label[for="tab-houses"],
+    #tab-residents:checked~.tabs label[for="tab-residents"],
+    #tab-guards:checked~.tabs label[for="tab-guards"],
+    #tab-rules:checked~.tabs label[for="tab-rules"] {
+      color: var(--purple);
+      font-weight: 700;
+      border-bottom-color: var(--purple);
+    }
+
+    .search-gap {
+      margin-bottom: 16px;
+    }
+
+    .table a {
+      color: var(--purple);
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .note {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+
+    .rules-grid {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .rule-field {
+      margin-bottom: 14px;
+    }
+
+    .rule-field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .save-info h3 {
+      font-size: 14px;
+      margin-bottom: 10px;
+      color: var(--ink);
+    }
+
+    .save-info ul {
+      padding-left: 18px;
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    .save-info .small {
+      background: var(--white);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-top: 14px;
+      font-size: 11px;
+    }
   </style>
 </head>
+
 <body>
   <div class="layout">
     <aside class="sidebar">
       <div class="brand"><span class="brand-logo">E</span> EstateGate</div>
       <nav class="nav">
-        <a href="home.html">Home</a>
-        <a href="visit-history.html">Visit history</a>
+        <a href="./home.html">Home</a>
+        <a href="./visit-history.html">Visit history</a>
         <a href="../guard/visitors-inside.html">Visitors inside <span class="badge badge-green">1</span></a>
-        <a href="blocked-visitors.html">Blocked visitors</a>
-        <a href="estate-settings.html" class="active">Estate setup</a>
-        <a href="activity-log.html">Activity log</a>
-        <a href="help-and-support.html">Help and support</a>
+        <a href="./blocked-visitors.html">Blocked visitors</a>
+        <a href="./estate-settings.html" class="active">Estate setup</a>
+        <a href="./activity-log.html">Activity log</a>
+        <a href="./help-and-support.html">Help and support</a>
       </nav>
-      <a href="adminprofile.html" class="user-box" style="text-decoration:none;color:inherit;"><strong>Mrs. Eze</strong><br>My profile</a>
+      <a href="./adminprofile.html" class="user-box" style="text-decoration:none;color:inherit;"><strong>Mrs.
+          Eze</strong><br>My profile</a>
     </aside>
 
     <main class="main">
@@ -80,13 +154,38 @@
           <input class="input search search-gap" type="text" placeholder="Search house or resident">
           <table class="table">
             <thead>
-              <tr><th>House</th><th>Resident</th><th>Status</th><th></th></tr>
+              <tr>
+                <th>House</th>
+                <th>Resident</th>
+                <th>Status</th>
+                <th></th>
+              </tr>
             </thead>
             <tbody>
-              <tr><td>House 3</td><td>Funke A.</td><td><span class="badge badge-green">Active</span></td><td><a href="#">Edit</a></td></tr>
-              <tr><td>House 7</td><td>Emeka O.</td><td><span class="badge badge-green">Active</span></td><td><a href="#">Edit</a></td></tr>
-              <tr><td>House 9</td><td>Hauwa M.</td><td><span class="badge badge-purple">Invited</span></td><td><a href="#">Edit</a></td></tr>
-              <tr><td>House 12</td><td>Kelechi N.</td><td><span class="badge badge-grey">Deactivated</span></td><td><a href="#">Edit</a></td></tr>
+              <tr>
+                <td>House 3</td>
+                <td>Funke A.</td>
+                <td><span class="badge badge-green">Active</span></td>
+                <td><a href="#">Edit</a></td>
+              </tr>
+              <tr>
+                <td>House 7</td>
+                <td>Emeka O.</td>
+                <td><span class="badge badge-green">Active</span></td>
+                <td><a href="#">Edit</a></td>
+              </tr>
+              <tr>
+                <td>House 9</td>
+                <td>Hauwa M.</td>
+                <td><span class="badge badge-purple">Invited</span></td>
+                <td><a href="#">Edit</a></td>
+              </tr>
+              <tr>
+                <td>House 12</td>
+                <td>Kelechi N.</td>
+                <td><span class="badge badge-grey">Deactivated</span></td>
+                <td><a href="#">Edit</a></td>
+              </tr>
             </tbody>
           </table>
         </section>
@@ -96,16 +195,47 @@
           <input class="input search search-gap" type="text" placeholder="Search name, house or phone">
           <table class="table">
             <thead>
-              <tr><th>Resident</th><th>House</th><th>Phone</th><th>Status</th><th></th></tr>
+              <tr>
+                <th>Resident</th>
+                <th>House</th>
+                <th>Phone</th>
+                <th>Status</th>
+                <th></th>
+              </tr>
             </thead>
             <tbody>
-              <tr><td><strong>Funke A.</strong></td><td>House 3</td><td>Ends 2208</td><td><span class="badge badge-green">Active</span></td><td><a href="#">Edit</a></td></tr>
-              <tr><td><strong>Emeka O.</strong></td><td>House 7</td><td>Ends 9031</td><td><span class="badge badge-green">Active</span></td><td><a href="#">Edit</a></td></tr>
-              <tr><td><strong>Hauwa M.</strong></td><td>House 9</td><td>Ends 5567</td><td><span class="badge badge-purple">Invited</span></td><td><a href="#">Edit</a></td></tr>
-              <tr><td><strong>Kelechi N.</strong></td><td>House 12</td><td>Ends 1740</td><td><span class="badge badge-grey">Deactivated</span></td><td><a href="#">Edit</a></td></tr>
+              <tr>
+                <td><strong>Funke A.</strong></td>
+                <td>House 3</td>
+                <td>Ends 2208</td>
+                <td><span class="badge badge-green">Active</span></td>
+                <td><a href="#">Edit</a></td>
+              </tr>
+              <tr>
+                <td><strong>Emeka O.</strong></td>
+                <td>House 7</td>
+                <td>Ends 9031</td>
+                <td><span class="badge badge-green">Active</span></td>
+                <td><a href="#">Edit</a></td>
+              </tr>
+              <tr>
+                <td><strong>Hauwa M.</strong></td>
+                <td>House 9</td>
+                <td>Ends 5567</td>
+                <td><span class="badge badge-purple">Invited</span></td>
+                <td><a href="#">Edit</a></td>
+              </tr>
+              <tr>
+                <td><strong>Kelechi N.</strong></td>
+                <td>House 12</td>
+                <td>Ends 1740</td>
+                <td><span class="badge badge-grey">Deactivated</span></td>
+                <td><a href="#">Edit</a></td>
+              </tr>
             </tbody>
           </table>
-          <p class="note">Invited means they have not signed up yet. Deactivate someone when they move out. Their old visits stay in the history.</p>
+          <p class="note">Invited means they have not signed up yet. Deactivate someone when they move out. Their old
+            visits stay in the history.</p>
         </section>
 
         <!-- Guards -->
@@ -113,10 +243,20 @@
           <input class="input search search-gap" type="text" placeholder="Search guard name or phone">
           <table class="table">
             <thead>
-              <tr><th>Guard</th><th>Role</th><th>Status</th><th></th></tr>
+              <tr>
+                <th>Guard</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th></th>
+              </tr>
             </thead>
             <tbody>
-              <tr><td><strong>Musa</strong></td><td>Gate guard</td><td><span class="badge badge-green">Active</span></td><td><a href="#">Edit</a></td></tr>
+              <tr>
+                <td><strong>Musa</strong></td>
+                <td>Gate guard</td>
+                <td><span class="badge badge-green">Active</span></td>
+                <td><a href="#">Edit</a></td>
+              </tr>
             </tbody>
           </table>
         </section>
@@ -175,4 +315,5 @@
     </main>
   </div>
 </body>
+
 </html>

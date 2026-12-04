@@ -1,25 +1,129 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>EstateGate - signup</title>
+  <title>EstateGate - Create account</title>
   <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/login.css">
   <style>
-    .soon { min-height: 100vh; display: grid; place-items: center; text-align: center; padding: 24px; }
-    .soon h1 { font-size: 28px; text-transform: capitalize; margin: 16px 0 8px; }
-    .soon p { color: var(--muted); margin-bottom: 20px; }
-    .soon .brand { justify-content: center; margin-bottom: 0; }
+    /* Styles used only on this page */
+    [hidden] { display: none !important; }
+    .login-content h2 { margin-bottom: 8px; }
+    .subtitle { margin-bottom: 22px; }
+    .field-error { color: #C0281D; font-size: 12px; margin-top: 4px; min-height: 14px; }
+    .form-message { font-size: 13px; margin-top: 10px; min-height: 18px; text-align: center; }
   </style>
 </head>
 <body>
-  <main class="soon">
-    <div>
-      <div class="brand"><span class="brand-logo">E</span> EstateGate</div>
-      <h1>signup</h1>
-      <p>This page is coming soon.</p>
-      <a class="btn" href="/src/pages/auth/login.html">Back to log in</a>
-    </div>
+  <main class="login-container">
+
+    <section class="left-section">
+      <div class="brand">
+        <div class="logo">E</div>
+        <span>EstateGate</span>
+      </div>
+      <div class="left-content">
+        <h1>Welcome to your estate.</h1>
+        <p>Create your account to make visitor passes, answer walk-in requests and see who comes and goes.</p>
+      </div>
+    </section>
+
+    <section class="right-section">
+      <div class="login-content">
+        <h2>Create your account</h2>
+        <p class="subtitle">Use the details your estate admin has on file.</p>
+
+        <form id="signup-form" class="login-form" novalidate>
+          <div class="input-group">
+            <input type="text" name="fullName" placeholder="Full name" autocomplete="name">
+            <div class="field-error" data-for="fullName"></div>
+          </div>
+          <div class="input-group">
+            <input type="tel" name="phone" placeholder="Phone number" autocomplete="tel">
+            <div class="field-error" data-for="phone"></div>
+          </div>
+          <div class="input-group">
+            <input type="email" name="email" placeholder="Email address" autocomplete="email">
+            <div class="field-error" data-for="email"></div>
+          </div>
+          <div class="input-group">
+            <input type="password" name="password" placeholder="Password (at least 8 characters)" autocomplete="new-password">
+            <div class="field-error" data-for="password"></div>
+          </div>
+          <div class="input-group">
+            <input type="password" name="confirmPassword" placeholder="Confirm password" autocomplete="new-password">
+            <div class="field-error" data-for="confirmPassword"></div>
+          </div>
+
+          <button type="submit" id="signup-button" class="login-button">Create account</button>
+        </form>
+
+        <p id="form-message" class="form-message" role="alert" aria-live="polite"></p>
+
+        <a href="./login.html" class="forgot-password">Already have an account? Log in</a>
+
+        <p class="footer-text">
+          We use your email to send you a link or code if you ever forget your password.
+        </p>
+      </div>
+    </section>
+
   </main>
+
+  <script>
+    const form = document.getElementById("signup-form");
+    const button = document.getElementById("signup-button");
+    const message = document.getElementById("form-message");
+
+    function setError(name, text) {
+      form.querySelector('[data-for="' + name + '"]').textContent = text;
+    }
+
+    function validate(values) {
+      let ok = true;
+      ["fullName", "phone", "email", "password", "confirmPassword"].forEach(n => setError(n, ""));
+
+      if (values.fullName.length < 2) { setError("fullName", "Please enter your full name."); ok = false; }
+      if (values.phone.replace(/\D/g, "").length < 10) { setError("phone", "Please enter a valid phone number."); ok = false; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email)) { setError("email", "Please enter a valid email address."); ok = false; }
+      if (values.password.length < 8) { setError("password", "Use at least 8 characters."); ok = false; }
+      if (values.confirmPassword !== values.password) { setError("confirmPassword", "The passwords do not match."); ok = false; }
+      return ok;
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      message.textContent = "";
+
+      const values = {
+        fullName: form.elements["fullName"].value.trim(),
+        phone: form.elements["phone"].value.trim(),
+        email: form.elements["email"].value.trim(),
+        password: form.elements["password"].value,
+        confirmPassword: form.elements["confirmPassword"].value
+      };
+
+      if (!validate(values)) return;
+
+      button.disabled = true;
+      button.textContent = "Creating...";
+
+      try {
+        // TODO: connect to the backend register endpoint.
+        // Send: fullName, phone, email, password (check the exact field names with the backend).
+        // Example: await register(values.fullName, values.phone, values.email, values.password);
+
+        message.style.color = "#6633d6";
+        message.textContent = "Account created! Taking you to log in...";
+        setTimeout(() => { window.location.href = "./login.html"; }, 1500);
+      } catch (error) {
+        message.style.color = "#C0281D";
+        message.textContent = error.message || "We could not create your account. Please try again.";
+        button.disabled = false;
+        button.textContent = "Create account";
+      }
+    });
+  </script>
 </body>
 </html>

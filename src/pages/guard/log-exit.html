@@ -1,25 +1,159 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>EstateGate - log exit</title>
+  <title>EstateGate - Log exit</title>
   <link rel="stylesheet" href="../../css/style.css">
+  <script src="../../js/store.js"></script>
   <style>
-    .soon { min-height: 100vh; display: grid; place-items: center; text-align: center; padding: 24px; }
-    .soon h1 { font-size: 28px; text-transform: capitalize; margin: 16px 0 8px; }
-    .soon p { color: var(--muted); margin-bottom: 20px; }
-    .soon .brand { justify-content: center; margin-bottom: 0; }
+    /* Styles used only on this page */
+    [hidden] { display: none !important; }
+    .exit-grid { display: grid; grid-template-columns: minmax(320px, 560px) minmax(260px, 340px); gap: 32px; align-items: start; }
+    .section-title { font-size: 16px; margin: 0 0 10px; }
+    .search-gap { margin-bottom: 14px; }
+    .cards { display: flex; flex-direction: column; gap: 10px; }
+    .person { display: flex; justify-content: space-between; align-items: center; gap: 12px; background: var(--white); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+    .person h3 { font-size: 15px; }
+    .person p { color: var(--muted); font-size: 12px; margin-top: 3px; }
+    .person .btn { padding: 12px 22px; font-size: 14px; }
+    .recent { background: var(--white); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+    .recent ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .recent li { display: flex; justify-content: space-between; font-size: 13px; }
+    .recent li span { color: var(--muted); }
+    .empty { text-align: center; padding: 24px; color: var(--muted); background: var(--white); border: 1px solid var(--border); border-radius: 10px; font-size: 13px; }
+    .toast { min-height: 20px; margin-top: 14px; font-size: 13px; font-weight: 600; color: var(--green); }
+    @media (max-width: 900px) { .exit-grid { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
-  <main class="soon">
-    <div>
-      <div class="brand"><span class="brand-logo">E</span> EstateGate</div>
-      <h1>log exit</h1>
-      <p>This page is coming soon.</p>
-      <a class="btn" href="/src/pages/auth/login.html">Back to log in</a>
-    </div>
-  </main>
+  <div class="layout">
+    <aside class="sidebar">
+      <a href="scan-visitor.html" class="brand" style="text-decoration:none;color:inherit;"><span class="brand-logo">E</span> EstateGate</a>
+      <nav class="nav">
+        <a href="scan-visitor.html">Scan visitor</a>
+        <a href="visitors-inside.html">Visitors inside <span id="inside-badge" class="badge badge-green" hidden>0</span></a>
+        <a href="log-exit.html" class="active">Log exit</a>
+      </nav>
+      <a href="../auth/login.html" class="user-box" style="text-decoration:none;color:inherit;"><strong>Musa</strong><br>Gate guard &middot; Log out</a>
+    </aside>
+
+    <main class="main">
+      <div class="page-head">
+        <div>
+          <h1>Log exit</h1>
+          <p>Tap Left when a visitor leaves the estate.</p>
+        </div>
+      </div>
+
+      <div class="exit-grid">
+        <section>
+          <h2 class="section-title">Still inside</h2>
+          <input id="search" class="input search search-gap" type="search" placeholder="Search name, house or code" autocomplete="off">
+          <div id="inside-list" class="cards"></div>
+          <p id="empty" class="empty" hidden></p>
+          <p id="toast" class="toast" role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="recent">
+          <h2 class="section-title">Left today</h2>
+          <ul id="left-list"></ul>
+          <p id="left-empty" class="empty" hidden>No one has left yet.</p>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const insideList = document.getElementById("inside-list");
+    const leftList = document.getElementById("left-list");
+    const search = document.getElementById("search");
+    const emptyBox = document.getElementById("empty");
+    const leftEmpty = document.getElementById("left-empty");
+    const toast = document.getElementById("toast");
+    let toastTimer;
+
+    function showToast(message) {
+      toast.textContent = message;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { toast.textContent = ""; }, 4000);
+    }
+
+    function render() {
+      const inside = EG.load(EG.KEYS.inside);
+      const exits = EG.load(EG.KEYS.exits);
+      const q = search.value.trim().toLowerCase();
+
+      const shown = inside.filter(v =>
+        (v.name + " " + v.house + " " + (v.code || "") + " " + (v.code ? EG.formatCode(v.code) : "")).toLowerCase().includes(q)
+      );
+
+      insideList.innerHTML = "";
+      shown.forEach(v => {
+        const card = document.createElement("div");
+        card.className = "person";
+
+        const info = document.createElement("div");
+        const name = document.createElement("h3");
+        name.textContent = v.name + " \u00B7 " + v.house;
+        const detail = document.createElement("p");
+        detail.textContent = v.type + " \u00B7 In since " + EG.formatTime(v.enteredAt) + " \u00B7 " + EG.duration(EG.minutesSince(v.enteredAt)) + " inside";
+        info.appendChild(name);
+        info.appendChild(detail);
+
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "btn";
+        button.textContent = "Left";
+        button.addEventListener("click", () => logExit(v.id));
+
+        card.appendChild(info);
+        card.appendChild(button);
+        insideList.appendChild(card);
+      });
+
+      if (inside.length === 0) {
+        emptyBox.textContent = "No one is inside the estate right now.";
+        emptyBox.hidden = false;
+      } else if (shown.length === 0) {
+        emptyBox.textContent = "No visitor matches your search.";
+        emptyBox.hidden = false;
+      } else {
+        emptyBox.hidden = true;
+      }
+
+      leftList.innerHTML = "";
+      exits.slice(0, 8).forEach(v => {
+        const li = document.createElement("li");
+        const who = document.createElement("strong");
+        who.textContent = v.name + " \u00B7 " + v.house;
+        const when = document.createElement("span");
+        when.textContent = EG.formatTime(v.leftAt);
+        li.appendChild(who);
+        li.appendChild(when);
+        leftList.appendChild(li);
+      });
+      leftEmpty.hidden = exits.length > 0;
+
+      EG.refreshBadges();
+    }
+
+    function logExit(id) {
+      const inside = EG.load(EG.KEYS.inside);
+      const visitor = inside.find(v => v.id === id);
+      if (!visitor) return;
+
+      const exits = EG.load(EG.KEYS.exits);
+      exits.unshift(Object.assign({}, visitor, { leftAt: new Date().toISOString() }));
+      EG.save(EG.KEYS.exits, exits);
+      EG.save(EG.KEYS.inside, inside.filter(v => v.id !== id));
+
+      render();
+      showToast("Exit logged for " + visitor.name + ".");
+    }
+
+    search.addEventListener("input", render);
+    render();
+  </script>
 </body>
 </html>
