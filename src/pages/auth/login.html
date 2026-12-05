@@ -1,126 +1,101 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EstateGate - Log In</title>
-
-    <!-- External CSS -->
-    <link rel="stylesheet" href="../../css/style.css">
-    <link rel="stylesheet" href="../../css/login.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EstateGate - Log in</title>
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/login.css">
+  <style>
+    [hidden] { display: none !important; }
+    .form-message { font-size: 13px; margin-top: 12px; min-height: 18px; text-align: center; }
+    .login-button:disabled { opacity: 0.7; cursor: not-allowed; }
+    .create-account { display: block; text-align: center; margin-top: 12px; font-size: 14px; color: #6633d6; text-decoration: none; }
+    .create-account:hover { text-decoration: underline; }
+  </style>
+  <script src="../../js/config.js"></script>
+  <script src="../../js/services/auth-api.js"></script>
 </head>
-
 <body>
+  <main class="login-container">
 
-    <main class="login-container">
+    <section class="left-section">
+      <div class="brand">
+        <div class="logo">E</div>
+        <span>EstateGate</span>
+      </div>
+      <div class="left-content">
+        <h1>See who comes and<br>goes.</h1>
+        <p>Look up past visits, check who is inside and change your estate rules.</p>
+      </div>
+    </section>
 
-        <!-- Left Section -->
-        <section class="left-section">
+    <section class="right-section">
+      <div class="login-content">
+        <h2>Log in</h2>
+        <p class="subtitle">Use the phone number, email or username on your account.</p>
 
-            <div class="brand">
-                <div class="logo">E</div>
-                <span>EstateGate</span>
-            </div>
+        <form id="login-form" class="login-form" novalidate>
+          <div class="input-group">
+            <input type="text" name="identifier" placeholder="Phone number, email or username" autocomplete="username">
+          </div>
+          <div class="input-group">
+            <input type="password" name="password" placeholder="Password" autocomplete="current-password">
+          </div>
+          <button type="submit" id="login-button" class="login-button">Log in</button>
+        </form>
 
-            <div class="left-content">
-                <h1>See who comes and<br>goes.</h1>
+        <p id="form-message" class="form-message" role="alert" aria-live="polite"></p>
 
-                <p>Look up past visits, check who is inside and change your estate rules.</p>
-            </div>
+        <a href="./reset-password.html" class="forgot-password">Forgot password?</a>
+        <a href="./signup.html" class="create-account">New here? Create an account</a>
 
-        </section>
+        <p class="footer-text">
+          Residents, guards and admins all log in on this page. You will only see what your role needs.
+        </p>
+      </div>
+    </section>
 
-        <!-- Right Section -->
-        <section class="right-section">
+  </main>
 
-            <div class="login-content">
+  <script>
+    const form = document.getElementById("login-form");
+    const button = document.getElementById("login-button");
+    const message = document.getElementById("form-message");
+    EGAuth.wakeServer();
+    EGAuth.setSlowHandler(() => {
+      message.style.color = "#555555";
+      message.textContent = "The server is waking up. This can take up to a minute, please wait...";
+    });
 
-                <h2>Log in</h2>
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const identifier = form.elements["identifier"].value.trim();
+      const password = form.elements["password"].value;
 
-                <p class="subtitle">
-                    Use the phone number on your account.
-                </p>
+      message.style.color = "#C0281D";
+      if (!identifier || !password) {
+        message.textContent = "Please enter your phone number, email or username, and your password.";
+        return;
+      }
 
+      button.disabled = true;
+      button.textContent = "Logging in...";
+      message.textContent = "";
 
-                <!-- Login Form -->
-                <form id="login-form" class="login-form">
-
-                    <div class="input-group">
-                        <input type="tel" id="phoneNumber" name="phoneNumber" placeholder="Phone number"
-                            autocomplete="tel" required>
-                    </div>
-
-                    <div class="input-group">
-                        <input type="password" id="password" name="password" placeholder="Password"
-                            autocomplete="current-password" required>
-                    </div>
-
-                    <button type="submit" id="login-button" class="login-button">
-                        Log in
-                    </button>
-
-                </form>
-
-                <!-- Login Feedback -->
-                <p id="login-message" role="alert" aria-live="polite"></p>
-
-                <!-- Forgot Password -->
-                <a href="./reset-password.html" class="forgot-password">
-                    Forgot password?
-                </a>
-
-                <p class="footer-text">
-                    Residents, guards and admins all log in on this page.
-                    You will only see what your role needs.
-                </p>
-
-            </div>
-
-        </section>
-
-    </main>
-
-    <!-- Login API Integration -->
-
-    <script type="module">
-        import { login } from "../../js/services/auth.js";
-
-        const loginForm = document.getElementById("login-form");
-        const loginButton = document.getElementById("login-button");
-        const loginMessage = document.getElementById("login-message");
-
-        loginForm.addEventListener("submit", async (event) => {
-            event.preventDefault();
-
-            const phoneNumber = loginForm.elements["phoneNumber"].value.trim();
-            const password = loginForm.elements["password"].value;
-
-            loginButton.disabled = true;
-            loginButton.textContent = "Logging in...";
-            loginMessage.textContent = "";
-
-            try {
-                await login(phoneNumber, password);
-
-                loginMessage.textContent = "Login successful!";
-                loginMessage.style.color = "#6633d6";
-
-                console.log("Login response received successfully.");
-
-                // We will add role-based redirection
-                // after confirming the backend response.
-
-            } catch (error) {
-                loginMessage.textContent = error.message;
-                loginMessage.style.color = "red";
-            } finally {
-                loginButton.disabled = false;
-                loginButton.textContent = "Log in";
-            }
-        });
-    </script>
-
+      try {
+        const data = await EGAuth.login(identifier, password);
+        const user = data && (data.user || (data.data && data.data.user));
+        const role = (user && user.role) || (data && data.role) || "";
+        message.style.color = "#6633d6";
+        message.textContent = "Welcome back!";
+        window.location.href = EGAuth.pageForRole(role);
+      } catch (error) {
+        message.textContent = error.message;
+        button.disabled = false;
+        button.textContent = "Log in";
+      }
+    });
+  </script>
 </body>
-
 </html>

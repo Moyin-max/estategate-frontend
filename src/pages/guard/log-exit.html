@@ -1,5 +1,6 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,34 +9,121 @@
   <script src="../../js/store.js"></script>
   <style>
     /* Styles used only on this page */
-    [hidden] { display: none !important; }
-    .exit-grid { display: grid; grid-template-columns: minmax(320px, 560px) minmax(260px, 340px); gap: 32px; align-items: start; }
-    .section-title { font-size: 16px; margin: 0 0 10px; }
-    .search-gap { margin-bottom: 14px; }
-    .cards { display: flex; flex-direction: column; gap: 10px; }
-    .person { display: flex; justify-content: space-between; align-items: center; gap: 12px; background: var(--white); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
-    .person h3 { font-size: 15px; }
-    .person p { color: var(--muted); font-size: 12px; margin-top: 3px; }
-    .person .btn { padding: 12px 22px; font-size: 14px; }
-    .recent { background: var(--white); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
-    .recent ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
-    .recent li { display: flex; justify-content: space-between; font-size: 13px; }
-    .recent li span { color: var(--muted); }
-    .empty { text-align: center; padding: 24px; color: var(--muted); background: var(--white); border: 1px solid var(--border); border-radius: 10px; font-size: 13px; }
-    .toast { min-height: 20px; margin-top: 14px; font-size: 13px; font-weight: 600; color: var(--green); }
-    @media (max-width: 900px) { .exit-grid { grid-template-columns: 1fr; } }
+    [hidden] {
+      display: none !important;
+    }
+
+    .exit-grid {
+      display: grid;
+      grid-template-columns: minmax(320px, 560px) minmax(260px, 340px);
+      gap: 32px;
+      align-items: start;
+    }
+
+    .section-title {
+      font-size: 16px;
+      margin: 0 0 10px;
+    }
+
+    .search-gap {
+      margin-bottom: 14px;
+    }
+
+    .cards {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .person {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    .person h3 {
+      font-size: 15px;
+    }
+
+    .person p {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 3px;
+    }
+
+    .person .btn {
+      padding: 12px 22px;
+      font-size: 14px;
+    }
+
+    .recent {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    .recent ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .recent li {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+    }
+
+    .recent li span {
+      color: var(--muted);
+    }
+
+    .empty {
+      text-align: center;
+      padding: 24px;
+      color: var(--muted);
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 13px;
+    }
+
+    .toast {
+      min-height: 20px;
+      margin-top: 14px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--green);
+    }
+
+    @media (max-width: 900px) {
+      .exit-grid {
+        grid-template-columns: 1fr;
+      }
+    }
   </style>
 </head>
+
 <body>
   <div class="layout">
     <aside class="sidebar">
-      <a href="scan-visitor.html" class="brand" style="text-decoration:none;color:inherit;"><span class="brand-logo">E</span> EstateGate</a>
+      <a href="./scan-visitor.html" class="brand" style="text-decoration:none;color:inherit;"><span
+          class="brand-logo">E</span> EstateGate</a>
       <nav class="nav">
-        <a href="scan-visitor.html">Scan visitor</a>
-        <a href="visitors-inside.html">Visitors inside <span id="inside-badge" class="badge badge-green" hidden>0</span></a>
-        <a href="log-exit.html" class="active">Log exit</a>
+        <a href="./scan-visitor.html">Scan visitor</a>
+        <a href="visitors-inside.html">Visitors inside <span id="inside-badge" class="badge badge-green"
+            hidden>0</span></a>
+        <a href="./log-exit.html" class="active">Log exit</a>
       </nav>
-      <a href="../auth/login.html" class="user-box" style="text-decoration:none;color:inherit;"><strong>Musa</strong><br>Gate guard &middot; Log out</a>
+      <a href="../auth/login.html" class="user-box"
+        style="text-decoration:none;color:inherit;"><strong>Musa</strong><br>Gate guard &middot; Log out</a>
     </aside>
 
     <main class="main">
@@ -49,7 +137,8 @@
       <div class="exit-grid">
         <section>
           <h2 class="section-title">Still inside</h2>
-          <input id="search" class="input search search-gap" type="search" placeholder="Search name, house or code" autocomplete="off">
+          <input id="search" class="input search search-gap" type="search" placeholder="Search name, house or code"
+            autocomplete="off">
           <div id="inside-list" class="cards"></div>
           <p id="empty" class="empty" hidden></p>
           <p id="toast" class="toast" role="status" aria-live="polite"></p>
@@ -155,5 +244,8 @@
     search.addEventListener("input", render);
     render();
   </script>
+
+  <a href="../admin/home.html">Back To Home Page</a>
 </body>
+
 </html>
