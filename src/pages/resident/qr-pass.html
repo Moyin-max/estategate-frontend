@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,39 +10,150 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     /* Styles used only on this page */
-    [hidden] { display: none !important; }
-    .pass-layout { display: grid; grid-template-columns: minmax(260px, 340px) minmax(300px, 460px); gap: 32px; align-items: start; }
-    .qr-card { background: var(--white); border: 1px solid var(--border); border-radius: 14px; padding: 24px; text-align: center; }
-    #qr-box { display: grid; place-items: center; min-height: 200px; margin-bottom: 16px; }
-    #qr-box img, #qr-box canvas { max-width: 100%; }
-    .big-code { font-size: 32px; font-weight: 800; letter-spacing: 4px; }
-    .code-label { font-size: 12px; color: var(--muted); margin-top: 4px; }
-    .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 18px 0; }
-    .fact { background: #F4F4F5; border-radius: 10px; padding: 12px 14px; }
-    .fact span { display: block; color: var(--muted); font-size: 12px; margin-bottom: 6px; }
-    .fact strong { font-size: 14px; }
-    .person { display: flex; justify-content: space-between; align-items: flex-start; }
-    .person h2 { font-size: 26px; }
-    .person p { color: var(--muted); margin-top: 4px; }
-    .actions { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
-    .actions .btn { padding: 13px 16px; }
-    .back { display: inline-block; margin-top: 18px; color: var(--purple); font-weight: 700; font-size: 13px; text-decoration: none; }
-    .toast { min-height: 20px; margin-top: 12px; font-size: 13px; font-weight: 600; color: var(--green); }
-    .missing { background: var(--white); border: 1px solid var(--border); border-radius: 12px; padding: 32px; text-align: center; max-width: 480px; }
-    .missing .btn { margin-top: 14px; }
-    @media (max-width: 900px) { .pass-layout { grid-template-columns: 1fr; } }
+    [hidden] {
+      display: none !important;
+    }
+
+    .pass-layout {
+      display: grid;
+      grid-template-columns: minmax(260px, 340px) minmax(300px, 460px);
+      gap: 32px;
+      align-items: start;
+    }
+
+    .qr-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      text-align: center;
+    }
+
+    #qr-box {
+      display: grid;
+      place-items: center;
+      min-height: 200px;
+      margin-bottom: 16px;
+    }
+
+    #qr-box img,
+    #qr-box canvas {
+      max-width: 100%;
+    }
+
+    .big-code {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: 4px;
+    }
+
+    .code-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .facts {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 18px 0;
+    }
+
+    .fact {
+      background: #F4F4F5;
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .fact span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+
+    .fact strong {
+      font-size: 14px;
+    }
+
+    .person {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .person h2 {
+      font-size: 26px;
+    }
+
+    .person p {
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .actions .btn {
+      padding: 13px 16px;
+    }
+
+    .back {
+      display: inline-block;
+      margin-top: 18px;
+      color: var(--purple);
+      font-weight: 700;
+      font-size: 13px;
+      text-decoration: none;
+    }
+
+    .toast {
+      min-height: 20px;
+      margin-top: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--green);
+    }
+
+    .missing {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 32px;
+      text-align: center;
+      max-width: 480px;
+    }
+
+    .missing .btn {
+      margin-top: 14px;
+    }
+
+    @media (max-width: 900px) {
+      .pass-layout {
+        grid-template-columns: 1fr;
+      }
+    }
   </style>
 </head>
+
 <body>
   <div class="layout">
     <aside class="sidebar">
-      <a href="dashboard.html" class="brand" style="text-decoration:none;color:inherit;"><span class="brand-logo">E</span> EstateGate</a>
+      <a href="./dashboard.html" class="brand" style="text-decoration:none;color:inherit;"><span
+          class="brand-logo">E</span> EstateGate</a>
       <nav class="nav">
-        <a href="create-pass.html">New visitor pass</a>
-        <a href="dashboard.html" class="active">My passes</a>
-        <a href="approve-visitor.html">Walk-in requests <span id="walkin-badge" class="badge badge-purple" hidden>0</span></a>
+        <a href="./create-pass.html">New visitor pass</a>
+        <a href="./dashboard.html" class="active">My passes</a>
+        <a href="./approve-visitor.html">Walk-in requests <span id="walkin-badge" class="badge badge-purple"
+            hidden>0</span></a>
       </nav>
-      <a href="residenceprofile.html" class="user-box" style="text-decoration:none;color:inherit;"><strong>Ada O.</strong><br>My profile</a>
+      <a href="./residenceprofile.html" class="user-box" style="text-decoration:none;color:inherit;"><strong>Ada
+          O.</strong><br>My profile</a>
     </aside>
 
     <main class="main">
@@ -55,7 +167,7 @@
       <div id="missing" class="missing" hidden>
         <strong>We could not find that pass.</strong>
         <p style="color:var(--muted);margin-top:6px;">It may have been removed.</p>
-        <a href="dashboard.html" class="btn">Back to my passes</a>
+        <a href="./dashboard.html" class="btn">Back to my passes</a>
       </div>
 
       <div id="view" class="pass-layout" hidden>
@@ -82,12 +194,13 @@
           </div>
 
           <div class="actions">
-            <a id="share" class="btn btn-block" style="text-align:center;" href="#" target="_blank" rel="noopener">Share on WhatsApp</a>
+            <a id="share" class="btn btn-block" style="text-align:center;" href="#" target="_blank" rel="noopener">Share
+              on WhatsApp</a>
             <button type="button" id="copy" class="btn btn-light btn-block">Copy code</button>
             <button type="button" id="cancel" class="btn btn-outline btn-block">Cancel this pass</button>
           </div>
           <p id="toast" class="toast" role="status" aria-live="polite"></p>
-          <a href="dashboard.html" class="back">&larr; Back to my passes</a>
+          <a href="./dashboard.html" class="back">&larr; Back to my passes</a>
         </section>
       </div>
     </main>
@@ -165,4 +278,5 @@
     EG.refreshBadges();
   </script>
 </body>
+
 </html>
