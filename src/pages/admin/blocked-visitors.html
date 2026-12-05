@@ -1,6 +1,5 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,107 +7,37 @@
   <link rel="stylesheet" href="../../css/style.css">
   <style>
     /* Styles used only on this page */
-    .search-gap {
-      margin: 16px 0;
-    }
+    .search-gap { margin: 16px 0; }
+    .btn-sm { padding: 7px 12px; font-size: 12px; }
+    .note { font-size: 12px; color: var(--muted); margin-top: 10px; }
+    .empty { text-align: center; padding: 28px; color: var(--muted); background: var(--white); border: 1px solid var(--border); border-radius: 10px; margin-top: 12px; }
+    .toast { min-height: 20px; margin-top: 12px; font-size: 13px; font-weight: 600; color: var(--green); }
 
-    .btn-sm {
-      padding: 7px 12px;
-      font-size: 12px;
-    }
-
-    .note {
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 10px;
-    }
-
-    .empty {
-      text-align: center;
-      padding: 28px;
-      color: var(--muted);
-      background: var(--white);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      margin-top: 12px;
-    }
-
-    .toast {
-      min-height: 20px;
-      margin-top: 12px;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--green);
-    }
-
-    dialog {
-      border: 0;
-      border-radius: 12px;
-      padding: 24px;
-      width: 420px;
-      max-width: 92vw;
-      font-family: var(--font);
-    }
-
-    dialog::backdrop {
-      background: rgba(0, 0, 0, 0.4);
-    }
-
-    dialog h2 {
-      font-size: 20px;
-      margin-bottom: 4px;
-    }
-
-    dialog .sub {
-      color: var(--muted);
-      font-size: 13px;
-      margin-bottom: 16px;
-    }
-
-    .field {
-      margin-bottom: 12px;
-    }
-
-    .field label {
-      display: block;
-      font-size: 12px;
-      font-weight: 700;
-      margin-bottom: 6px;
-    }
-
-    .dialog-actions {
-      display: flex;
-      gap: 10px;
-      margin-top: 16px;
-    }
-
-    .dialog-actions .btn {
-      flex: 1;
-    }
-
-    .form-error {
-      color: var(--red);
-      font-size: 12px;
-      min-height: 16px;
-    }
+    dialog { border: 0; border-radius: 12px; padding: 24px; width: 420px; max-width: 92vw; font-family: var(--font); }
+    dialog::backdrop { background: rgba(0, 0, 0, 0.4); }
+    dialog h2 { font-size: 20px; margin-bottom: 4px; }
+    dialog .sub { color: var(--muted); font-size: 13px; margin-bottom: 16px; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 6px; }
+    .dialog-actions { display: flex; gap: 10px; margin-top: 16px; }
+    .dialog-actions .btn { flex: 1; }
+    .form-error { color: var(--red); font-size: 12px; min-height: 16px; }
   </style>
 </head>
-
 <body>
   <div class="layout">
     <aside class="sidebar">
       <div class="brand"><span class="brand-logo">E</span> EstateGate</div>
       <nav class="nav">
-        <a href="./home.html">Home</a>
-        <a href="./visit-history.html">Visit history</a>
-        <a href="../guard/visitors-inside.html">Visitors inside <span class="badge badge-green">1</span></a>
-        <a href="./blocked-visitors.html" class="active">Blocked visitors</a>
-        <a href="./estate-settings.html">Estate setup</a>
-        <a href="./activity-log.html">Activity log</a>
-        <a href="./help-and-support.html">Help and support</a>
+        <a href="home.html">Home</a>
+        <a href="visit-history.html">Visit history</a>
+        <a href="visitors-inside.html">Visitors inside <span class="badge badge-green">1</span></a>
+        <a href="blocked-visitors.html" class="active">Blocked visitors</a>
+        <a href="estate-settings.html">Estate setup</a>
+        <a href="activity-log.html">Activity log</a>
+        <a href="help-and-support.html">Help and support</a>
       </nav>
-      <a href="./adminprofile.html" class="user-box" style="text-decoration:none;color:inherit;"><strong>Mrs.
-          Eze</strong><br>My profile</a>
+      <a href="adminprofile.html" class="user-box" style="text-decoration:none;color:inherit;"><strong>Mrs. Eze</strong><br>My profile</a>
     </aside>
 
     <main class="main">
@@ -122,8 +51,7 @@
 
       <div class="info">We check this list every time someone shows a code or asks to come in.</div>
 
-      <input id="search" class="input search search-gap" type="text" placeholder="Search name or phone"
-        autocomplete="off">
+      <input id="search" class="input search search-gap" type="text" placeholder="Search name or phone" autocomplete="off">
 
       <table class="table">
         <thead>
@@ -295,7 +223,11 @@
 
     searchInput.addEventListener("input", render);
     render();
+
+    // Link from the Home page: blocked-visitors.html?add=1
+    if (new URLSearchParams(window.location.search).get("add") === "1") {
+      document.getElementById("open-dialog").click();
+    }
   </script>
 </body>
-
 </html>

@@ -1,64 +1,42 @@
+// Log in and log out for pages that import this file as a module.
+// (Sign up and password reset are handled by services/auth-api.js.)
 
 import { apiRequest } from "./api.js";
 
-// LOGIN
-export async function login(phoneNumber, password) {
-    const data = await apiRequest("/api/auth/login", {
-        method: "POST",
-        body: JSON.stringify({
-            phoneNumber,
-            password,
-        }),
-    });
+// LOGIN: "identifier" can be a phone number, an email or a guard username
+export async function login(identifier, password) {
+  const data = await apiRequest("/api/auth/login", {
+    method: "POST",
+    body: JSON.stringify({
+      phoneNumber: identifier,
+      password,
+    }),
+  });
 
-    // Save authentication token
-    const token =
-        data.token ||
-        data.accessToken ||
-        data.data?.token ||
-        data.data?.accessToken;
+  const token =
+    data.token ||
+    data.accessToken ||
+    data.data?.token ||
+    data.data?.accessToken;
 
-    if (token) {
-        localStorage.setItem("estategate_token", token);
-    }
+  const user = data.user || data.data?.user;
 
-    return data;
+  if (token) {
+    localStorage.setItem("estategate_token", token);
+  }
+  if (user) {
+    localStorage.setItem("estategate_user", JSON.stringify(user));
+  }
+
+  return data;
 }
 
-// SEND OTP
-export async function sendOTP(phoneNumber) {
-    return await apiRequest("/api/auth/otp/send", {
-        method: "POST",
-        body: JSON.stringify({
-            phoneNumber,
-        }),
-    });
-}
-
-// VERIFY OTP
-export async function verifyOTP(phoneNumber, otpCode) {
-    return await apiRequest("/api/auth/otp/verify", {
-        method: "POST",
-        body: JSON.stringify({
-            phoneNumber,
-            otpCode,
-        }),
-    });
-}
-
-// RESET PASSWORD
-export async function resetPassword(phoneNumber, otpCode, newPassword) {
-    return await apiRequest("/api/auth/reset-password", {
-        method: "POST",
-        body: JSON.stringify({
-            phoneNumber,
-            otpCode,
-            newPassword,
-        }),
-    });
+export function getToken() {
+  return localStorage.getItem("estategate_token");
 }
 
 // LOGOUT
 export function logout() {
-    localStorage.removeItem("estategate_token");
+  localStorage.removeItem("estategate_token");
+  localStorage.removeItem("estategate_user");
 }

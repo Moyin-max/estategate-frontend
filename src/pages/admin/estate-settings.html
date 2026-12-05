@@ -1,319 +1,509 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>EstateGate - Estate setup</title>
   <link rel="stylesheet" href="../../css/style.css">
+  <script src="../../js/config.js"></script>
+  <script src="../../js/services/auth-api.js"></script>
   <style>
     /* Styles used only on this page */
-    .tab-input {
-      display: none;
-    }
+    [hidden] { display: none !important; }
+    .tab-input { display: none; }
+    .tabs { display: flex; gap: 8px; border-bottom: 1px solid var(--border); margin-bottom: 20px; }
+    .tabs label { padding: 10px 16px; font-size: 13px; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+    .tabs label:hover { color: var(--ink); }
 
-    .tabs {
-      display: flex;
-      gap: 8px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 20px;
-    }
+    .panel { display: none; }
+    #tab-houses:checked ~ .panels .panel-houses,
+    #tab-residents:checked ~ .panels .panel-residents,
+    #tab-guards:checked ~ .panels .panel-guards,
+    #tab-rules:checked ~ .panels .panel-rules { display: block; }
 
-    .tabs label {
-      padding: 10px 16px;
-      font-size: 13px;
-      color: var(--muted);
-      cursor: pointer;
-      border-bottom: 2px solid transparent;
-      margin-bottom: -1px;
-    }
+    #tab-houses:checked ~ .tabs label[for="tab-houses"],
+    #tab-residents:checked ~ .tabs label[for="tab-residents"],
+    #tab-guards:checked ~ .tabs label[for="tab-guards"],
+    #tab-rules:checked ~ .tabs label[for="tab-rules"] { color: var(--purple); font-weight: 700; border-bottom-color: var(--purple); }
 
-    .tabs label:hover {
-      color: var(--ink);
-    }
+    .search-gap { margin-bottom: 16px; }
+    .note { font-size: 12px; color: var(--muted); margin-top: 10px; }
+    .status { font-size: 13px; margin-bottom: 12px; min-height: 18px; color: var(--muted); }
+    .status.error { color: var(--red); }
+    .empty { text-align: center; padding: 24px; color: var(--muted); background: var(--white); border: 1px solid var(--border); border-radius: 10px; margin-top: 12px; font-size: 13px; }
+    .toast { min-height: 20px; margin-top: 12px; font-size: 13px; font-weight: 600; color: var(--green); }
+    .gate { background: var(--white); border: 1px solid var(--border); border-radius: 12px; padding: 28px; max-width: 460px; text-align: center; }
+    .gate .btn { margin-top: 14px; }
 
-    .panel {
-      display: none;
-    }
+    .rules-grid { display: grid; grid-template-columns: 1.6fr 1fr; gap: 24px; align-items: start; }
+    .rule-field { margin-bottom: 14px; }
+    .rule-field label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 6px; }
+    .save-info h3 { font-size: 14px; margin-bottom: 10px; color: var(--ink); }
+    .save-info ul { padding-left: 18px; font-size: 12px; line-height: 1.7; }
+    .save-info .small { background: var(--white); border-radius: 8px; padding: 10px 12px; margin-top: 14px; font-size: 11px; }
 
-    #tab-houses:checked~.panels .panel-houses,
-    #tab-residents:checked~.panels .panel-residents,
-    #tab-guards:checked~.panels .panel-guards,
-    #tab-rules:checked~.panels .panel-rules {
-      display: block;
-    }
-
-    #tab-houses:checked~.tabs label[for="tab-houses"],
-    #tab-residents:checked~.tabs label[for="tab-residents"],
-    #tab-guards:checked~.tabs label[for="tab-guards"],
-    #tab-rules:checked~.tabs label[for="tab-rules"] {
-      color: var(--purple);
-      font-weight: 700;
-      border-bottom-color: var(--purple);
-    }
-
-    .search-gap {
-      margin-bottom: 16px;
-    }
-
-    .table a {
-      color: var(--purple);
-      font-weight: 700;
-      text-decoration: none;
-    }
-
-    .note {
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 10px;
-    }
-
-    .rules-grid {
-      display: grid;
-      grid-template-columns: 1.6fr 1fr;
-      gap: 24px;
-      align-items: start;
-    }
-
-    .rule-field {
-      margin-bottom: 14px;
-    }
-
-    .rule-field label {
-      display: block;
-      font-size: 12px;
-      font-weight: 700;
-      margin-bottom: 6px;
-    }
-
-    .save-info h3 {
-      font-size: 14px;
-      margin-bottom: 10px;
-      color: var(--ink);
-    }
-
-    .save-info ul {
-      padding-left: 18px;
-      font-size: 12px;
-      line-height: 1.7;
-    }
-
-    .save-info .small {
-      background: var(--white);
-      border-radius: 8px;
-      padding: 10px 12px;
-      margin-top: 14px;
-      font-size: 11px;
-    }
+    dialog { border: 0; border-radius: 12px; padding: 24px; width: 440px; max-width: 92vw; font-family: var(--font); }
+    dialog::backdrop { background: rgba(0, 0, 0, 0.4); }
+    dialog h2 { font-size: 20px; margin-bottom: 14px; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 6px; }
+    .dialog-actions { display: flex; gap: 10px; margin-top: 16px; }
+    .dialog-actions .btn { flex: 1; }
+    .form-error { color: var(--red); font-size: 12px; min-height: 16px; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
   </style>
 </head>
-
 <body>
   <div class="layout">
     <aside class="sidebar">
-      <div class="brand"><span class="brand-logo">E</span> EstateGate</div>
+      <a href="home.html" class="brand" style="text-decoration:none;color:inherit;"><span class="brand-logo">E</span> EstateGate</a>
       <nav class="nav">
-        <a href="./home.html">Home</a>
-        <a href="./visit-history.html">Visit history</a>
-        <a href="../guard/visitors-inside.html">Visitors inside <span class="badge badge-green">1</span></a>
-        <a href="./blocked-visitors.html">Blocked visitors</a>
-        <a href="./estate-settings.html" class="active">Estate setup</a>
-        <a href="./activity-log.html">Activity log</a>
-        <a href="./help-and-support.html">Help and support</a>
+        <a href="home.html">Home</a>
+        <a href="visit-history.html">Visit history</a>
+        <a href="visitors-inside.html">Visitors inside <span class="badge badge-green">1</span></a>
+        <a href="blocked-visitors.html">Blocked visitors</a>
+        <a href="estate-settings.html" class="active">Estate setup</a>
+        <a href="activity-log.html">Activity log</a>
+        <a href="help-and-support.html">Help and support</a>
       </nav>
-      <a href="./adminprofile.html" class="user-box" style="text-decoration:none;color:inherit;"><strong>Mrs.
-          Eze</strong><br>My profile</a>
+      <a href="adminprofile.html" class="user-box" style="text-decoration:none;color:inherit;"><strong id="user-name">Estate admin</strong><br>My profile</a>
     </aside>
 
     <main class="main">
-      <div class="page-head">
-        <div>
-          <h1>Estate setup</h1>
-          <p>Residents, guards and the estate rules.</p>
-        </div>
-        <a href="#" class="btn">Add resident</a>
+
+      <!-- Shown when the person is not logged in as an admin -->
+      <div id="gate" class="gate" hidden>
+        <strong id="gate-title">Please log in</strong>
+        <p id="gate-text" style="color:var(--muted);margin-top:6px;">You need to log in as an estate admin to use this page.</p>
+        <a href="../auth/login.html" class="btn">Go to log in</a>
       </div>
 
-      <!-- Tab controls (pure CSS, no JavaScript) -->
-      <input type="radio" name="tab" id="tab-houses" class="tab-input">
-      <input type="radio" name="tab" id="tab-residents" class="tab-input" checked>
-      <input type="radio" name="tab" id="tab-guards" class="tab-input">
-      <input type="radio" name="tab" id="tab-rules" class="tab-input">
-
-      <div class="tabs">
-        <label for="tab-houses">Houses</label>
-        <label for="tab-residents">Residents</label>
-        <label for="tab-guards">Guards</label>
-        <label for="tab-rules">Rules</label>
-      </div>
-
-      <div class="panels">
-
-        <!-- Houses -->
-        <section class="panel panel-houses">
-          <input class="input search search-gap" type="text" placeholder="Search house or resident">
-          <table class="table">
-            <thead>
-              <tr>
-                <th>House</th>
-                <th>Resident</th>
-                <th>Status</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>House 3</td>
-                <td>Funke A.</td>
-                <td><span class="badge badge-green">Active</span></td>
-                <td><a href="#">Edit</a></td>
-              </tr>
-              <tr>
-                <td>House 7</td>
-                <td>Emeka O.</td>
-                <td><span class="badge badge-green">Active</span></td>
-                <td><a href="#">Edit</a></td>
-              </tr>
-              <tr>
-                <td>House 9</td>
-                <td>Hauwa M.</td>
-                <td><span class="badge badge-purple">Invited</span></td>
-                <td><a href="#">Edit</a></td>
-              </tr>
-              <tr>
-                <td>House 12</td>
-                <td>Kelechi N.</td>
-                <td><span class="badge badge-grey">Deactivated</span></td>
-                <td><a href="#">Edit</a></td>
-              </tr>
-            </tbody>
-          </table>
-        </section>
-
-        <!-- Residents -->
-        <section class="panel panel-residents">
-          <input class="input search search-gap" type="text" placeholder="Search name, house or phone">
-          <table class="table">
-            <thead>
-              <tr>
-                <th>Resident</th>
-                <th>House</th>
-                <th>Phone</th>
-                <th>Status</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><strong>Funke A.</strong></td>
-                <td>House 3</td>
-                <td>Ends 2208</td>
-                <td><span class="badge badge-green">Active</span></td>
-                <td><a href="#">Edit</a></td>
-              </tr>
-              <tr>
-                <td><strong>Emeka O.</strong></td>
-                <td>House 7</td>
-                <td>Ends 9031</td>
-                <td><span class="badge badge-green">Active</span></td>
-                <td><a href="#">Edit</a></td>
-              </tr>
-              <tr>
-                <td><strong>Hauwa M.</strong></td>
-                <td>House 9</td>
-                <td>Ends 5567</td>
-                <td><span class="badge badge-purple">Invited</span></td>
-                <td><a href="#">Edit</a></td>
-              </tr>
-              <tr>
-                <td><strong>Kelechi N.</strong></td>
-                <td>House 12</td>
-                <td>Ends 1740</td>
-                <td><span class="badge badge-grey">Deactivated</span></td>
-                <td><a href="#">Edit</a></td>
-              </tr>
-            </tbody>
-          </table>
-          <p class="note">Invited means they have not signed up yet. Deactivate someone when they move out. Their old
-            visits stay in the history.</p>
-        </section>
-
-        <!-- Guards -->
-        <section class="panel panel-guards">
-          <input class="input search search-gap" type="text" placeholder="Search guard name or phone">
-          <table class="table">
-            <thead>
-              <tr>
-                <th>Guard</th>
-                <th>Role</th>
-                <th>Status</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><strong>Musa</strong></td>
-                <td>Gate guard</td>
-                <td><span class="badge badge-green">Active</span></td>
-                <td><a href="#">Edit</a></td>
-              </tr>
-            </tbody>
-          </table>
-        </section>
-
-        <!-- Rules -->
-        <section class="panel panel-rules">
-          <div class="rules-grid">
-            <form>
-              <div class="rule-field">
-                <label for="code-valid">Code valid for</label>
-                <select id="code-valid" class="input">
-                  <option>1 day</option>
-                  <option>2 days</option>
-                  <option>1 week</option>
-                </select>
-              </div>
-              <div class="rule-field">
-                <label for="walkin-wait">Wait for a walk-in reply</label>
-                <select id="walkin-wait" class="input">
-                  <option>3 minutes</option>
-                  <option>2 minutes</option>
-                  <option>5 minutes</option>
-                </select>
-              </div>
-              <div class="rule-field">
-                <label for="keep-records">Keep visit records for</label>
-                <select id="keep-records" class="input">
-                  <option>12 months</option>
-                  <option>6 months</option>
-                  <option>24 months</option>
-                </select>
-              </div>
-              <div class="rule-field">
-                <label for="who-block">Who can block a visitor</label>
-                <select id="who-block" class="input">
-                  <option>Residents for their house, admins for the estate</option>
-                  <option>Admins only</option>
-                </select>
-              </div>
-              <button type="submit" class="btn btn-block">Save rules</button>
-            </form>
-
-            <aside class="info save-info">
-              <h3>What happens when you save</h3>
-              <ul>
-                <li>New passes follow the new rule. Passes already made keep the old one.</li>
-                <li>Guards get the new walk-in wait straight away.</li>
-                <li>The change is logged with your name and the time.</li>
-              </ul>
-              <div class="small">These are suggested starting values. Check them with the team.</div>
-            </aside>
+      <div id="content" hidden>
+        <div class="page-head">
+          <div>
+            <h1>Estate setup</h1>
+            <p id="subtitle">Houses, residents, guards and the estate rules.</p>
           </div>
-        </section>
+          <button type="button" id="add-btn" class="btn">Add resident</button>
+        </div>
 
+        <p id="status" class="status" role="status" aria-live="polite"></p>
+
+        <input type="radio" name="tab" id="tab-houses" class="tab-input">
+        <input type="radio" name="tab" id="tab-residents" class="tab-input" checked>
+        <input type="radio" name="tab" id="tab-guards" class="tab-input">
+        <input type="radio" name="tab" id="tab-rules" class="tab-input">
+
+        <div class="tabs">
+          <label for="tab-houses">Houses</label>
+          <label for="tab-residents">Residents</label>
+          <label for="tab-guards">Guards</label>
+          <label for="tab-rules">Rules</label>
+        </div>
+
+        <div class="panels">
+
+          <section class="panel panel-houses">
+            <input id="search-houses" class="input search search-gap" type="search" placeholder="Search house, block or resident" autocomplete="off">
+            <table class="table">
+              <thead><tr><th>House</th><th>Block or street</th><th>Resident</th><th>Status</th></tr></thead>
+              <tbody id="body-houses"></tbody>
+            </table>
+            <p id="empty-houses" class="empty" hidden></p>
+            <p class="note">Add every house first. Residents can only sign up for a house that is on this list and vacant.</p>
+          </section>
+
+          <section class="panel panel-residents">
+            <input id="search-residents" class="input search search-gap" type="search" placeholder="Search name, house, phone or email" autocomplete="off">
+            <table class="table">
+              <thead><tr><th>Resident</th><th>House</th><th>Phone</th><th>Email</th><th>Status</th></tr></thead>
+              <tbody id="body-residents"></tbody>
+            </table>
+            <p id="empty-residents" class="empty" hidden></p>
+          </section>
+
+          <section class="panel panel-guards">
+            <input id="search-guards" class="input search search-gap" type="search" placeholder="Search name, username or gate" autocomplete="off">
+            <table class="table">
+              <thead><tr><th>Guard</th><th>Username</th><th>Gate</th><th>Shift</th><th>Phone</th></tr></thead>
+              <tbody id="body-guards"></tbody>
+            </table>
+            <p id="empty-guards" class="empty" hidden></p>
+            <p class="note">Guards log in with the username and password you set here.</p>
+          </section>
+
+          <section class="panel panel-rules">
+            <div class="rules-grid">
+              <form id="rules-form">
+                <div class="rule-field">
+                  <label for="code-valid">Code valid for</label>
+                  <select id="code-valid" class="input"><option>1 day</option><option>2 days</option><option>1 week</option></select>
+                </div>
+                <div class="rule-field">
+                  <label for="walkin-wait">Wait for a walk-in reply</label>
+                  <select id="walkin-wait" class="input"><option>3 minutes</option><option>2 minutes</option><option>5 minutes</option></select>
+                </div>
+                <div class="rule-field">
+                  <label for="keep-records">Keep visit records for</label>
+                  <select id="keep-records" class="input"><option>12 months</option><option>6 months</option><option>24 months</option></select>
+                </div>
+                <div class="rule-field">
+                  <label for="who-block">Who can block a visitor</label>
+                  <select id="who-block" class="input"><option>Residents for their house, admins for the estate</option><option>Admins only</option></select>
+                </div>
+                <button type="submit" class="btn btn-block">Save rules</button>
+              </form>
+
+              <aside class="info save-info">
+                <h3>What happens when you save</h3>
+                <ul>
+                  <li>New passes follow the new rule. Passes already made keep the old one.</li>
+                  <li>Guards get the new walk-in wait straight away.</li>
+                  <li>The change is logged with your name and the time.</li>
+                </ul>
+                <div class="small">These are suggested starting values. Rules are not connected to the backend yet.</div>
+              </aside>
+            </div>
+          </section>
+
+        </div>
+
+        <p id="toast" class="toast" role="status" aria-live="polite"></p>
       </div>
     </main>
   </div>
-</body>
 
+  <!-- Add house / resident / guard -->
+  <dialog id="add-dialog">
+    <form id="add-form" novalidate>
+      <h2 id="add-title">Add</h2>
+      <div id="add-fields"></div>
+      <p id="add-error" class="form-error" role="alert"></p>
+      <div class="dialog-actions">
+        <button type="button" id="add-cancel" class="btn btn-outline">Cancel</button>
+        <button type="submit" id="add-submit" class="btn">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    const statusEl = document.getElementById("status");
+    const toast = document.getElementById("toast");
+    const addBtn = document.getElementById("add-btn");
+    const dialog = document.getElementById("add-dialog");
+    const addForm = document.getElementById("add-form");
+    const addFields = document.getElementById("add-fields");
+    const addError = document.getElementById("add-error");
+    const addSubmit = document.getElementById("add-submit");
+    let toastTimer;
+
+    // What is shown on each tab (filled from the backend)
+    const data = { houses: [], residents: [], guards: [] };
+
+    // Forms for adding things. "required" fields must be filled in.
+    const FORMS = {
+      houses: {
+        title: "Add a house", endpoint: "/api/admin/houses", button: "Add house",
+        fields: [
+          { name: "houseNumber", label: "House number", placeholder: "e.g. House 14", required: true },
+          { name: "blockOrStreet", label: "Block or street (optional)", placeholder: "e.g. Block A" },
+          { name: "description", label: "Description (optional)", placeholder: "e.g. 3-bedroom flat" }
+        ]
+      },
+      residents: {
+        title: "Add a resident", endpoint: "/api/admin/residents", button: "Add resident",
+        fields: [
+          { name: "fullName", label: "Full name", required: true },
+          { name: "phoneNumber", label: "Phone number", type: "tel", required: true },
+          { name: "email", label: "Email address", type: "email", required: true },
+          { name: "houseNumber", label: "House number", placeholder: "e.g. House 14", required: true },
+          { name: "password", label: "Temporary password", type: "password", required: true }
+        ]
+      },
+      guards: {
+        title: "Add a security guard", endpoint: "/api/admin/guards", button: "Add guard",
+        fields: [
+          { name: "fullName", label: "Full name", required: true },
+          { name: "phoneNumber", label: "Phone number", type: "tel", required: true },
+          { name: "email", label: "Email address", type: "email", required: true },
+          { name: "username", label: "Username (for logging in)", required: true },
+          { name: "staffId", label: "Staff ID (optional)", placeholder: "e.g. SEC-001" },
+          { name: "dutyShift", label: "Duty shift", options: ["MORNING", "AFTERNOON", "NIGHT"] },
+          { name: "assignedGate", label: "Assigned gate (optional)", placeholder: "e.g. Main Gate" },
+          { name: "password", label: "Temporary password", type: "password", required: true }
+        ]
+      }
+    };
+
+    function showToast(message) {
+      toast.textContent = message;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { toast.textContent = ""; }, 4000);
+    }
+
+    function setStatus(text, isError) {
+      statusEl.textContent = text;
+      statusEl.className = "status" + (isError ? " error" : "");
+    }
+
+    // The backend may wrap lists in different ways, so look in the usual places
+    function listFrom(payload, keys) {
+      if (Array.isArray(payload)) return payload;
+      if (payload) {
+        for (const key of keys) {
+          if (Array.isArray(payload[key])) return payload[key];
+        }
+        if (payload.data) return listFrom(payload.data, keys);
+      }
+      return [];
+    }
+
+    function text(value) {
+      return value === undefined || value === null || value === "" ? "-" : String(value);
+    }
+
+    function addCell(tr, value, bold) {
+      const td = document.createElement("td");
+      td.textContent = text(value);
+      if (bold) td.style.fontWeight = "700";
+      tr.appendChild(td);
+      return td;
+    }
+
+    function addBadge(tr, label, className) {
+      const td = document.createElement("td");
+      const badge = document.createElement("span");
+      badge.className = "badge " + className;
+      badge.textContent = label;
+      td.appendChild(badge);
+      tr.appendChild(td);
+    }
+
+    function residentOf(house) {
+      const r = house.resident || house.activeResident ||
+        (Array.isArray(house.residents) ? house.residents[0] : null);
+      return (r && (r.fullName || r.name)) || house.residentName || "";
+    }
+
+    function userStatus(u) {
+      const s = String(u.status || (u.isActive === false ? "DEACTIVATED" : "ACTIVE")).toUpperCase();
+      if (s === "ACTIVE") return ["Active", "badge-green"];
+      if (s === "INVITED" || s === "PENDING") return ["Invited", "badge-purple"];
+      return [s.charAt(0) + s.slice(1).toLowerCase(), "badge-grey"];
+    }
+
+    // ----- Drawing the tables -----
+    function renderTab(tab) {
+      const body = document.getElementById("body-" + tab);
+      const empty = document.getElementById("empty-" + tab);
+      const q = document.getElementById("search-" + tab).value.trim().toLowerCase();
+      const rows = data[tab];
+      body.innerHTML = "";
+
+      const shown = rows.filter(item => JSON.stringify(item).toLowerCase().includes(q));
+
+      shown.forEach(item => {
+        const tr = document.createElement("tr");
+        if (tab === "houses") {
+          addCell(tr, item.houseNumber, true);
+          addCell(tr, item.blockOrStreet);
+          addCell(tr, residentOf(item));
+          const occupied = String(item.occupancyStatus || "").toUpperCase() === "OCCUPIED";
+          addBadge(tr, occupied ? "Occupied" : "Vacant", occupied ? "badge-green" : "badge-grey");
+        } else if (tab === "residents") {
+          addCell(tr, item.fullName, true);
+          addCell(tr, item.houseNumber);
+          addCell(tr, item.phoneNumber);
+          addCell(tr, item.email);
+          const s = userStatus(item);
+          addBadge(tr, s[0], s[1]);
+        } else {
+          addCell(tr, item.fullName, true);
+          addCell(tr, item.username);
+          addCell(tr, item.assignedGate);
+          addCell(tr, item.dutyShift);
+          addCell(tr, item.phoneNumber);
+        }
+        body.appendChild(tr);
+      });
+
+      if (rows.length === 0) {
+        empty.textContent = tab === "houses" ? "No houses yet. Click Add house to start."
+          : tab === "residents" ? "No residents yet."
+          : "No guards yet. Click Add guard to create one.";
+        empty.hidden = false;
+      } else if (shown.length === 0) {
+        empty.textContent = "Nothing matches your search.";
+        empty.hidden = false;
+      } else {
+        empty.hidden = true;
+      }
+    }
+
+    const ENDPOINTS = {
+      houses: { url: "/api/admin/houses", keys: ["houses"] },
+      residents: { url: "/api/admin/users?role=RESIDENT", keys: ["users", "residents"] },
+      guards: { url: "/api/admin/users?role=GUARD", keys: ["users", "guards"] }
+    };
+
+    async function loadTab(tab) {
+      const result = await EGAuth.api(ENDPOINTS[tab].url);
+      data[tab] = listFrom(result, ENDPOINTS[tab].keys);
+      renderTab(tab);
+    }
+
+    async function loadAll() {
+      setStatus("Loading...", false);
+      const tabs = ["houses", "residents", "guards"];
+      const results = await Promise.allSettled(tabs.map(loadTab));
+      const failed = results.find(r => r.status === "rejected");
+      if (failed) {
+        setStatus(failed.reason.message, true);
+        if (failed.reason.status === 401) showGate("Please log in again", "Your session has ended.");
+      } else {
+        setStatus("", false);
+      }
+    }
+
+    // ----- Add dialog -----
+    let currentForm = null;
+
+    function currentTab() {
+      return document.querySelector('input[name="tab"]:checked').id.replace("tab-", "");
+    }
+
+    function updateAddButton() {
+      const tab = currentTab();
+      const form = FORMS[tab];
+      addBtn.hidden = !form;
+      if (form) addBtn.textContent = form.button;
+    }
+
+    function openDialog() {
+      const tab = currentTab();
+      currentForm = tab;
+      const config = FORMS[tab];
+      document.getElementById("add-title").textContent = config.title;
+      addFields.innerHTML = "";
+      addError.textContent = "";
+
+      config.fields.forEach(f => {
+        const wrap = document.createElement("div");
+        wrap.className = "field";
+        const label = document.createElement("label");
+        label.textContent = f.label;
+        label.htmlFor = "f-" + f.name;
+        wrap.appendChild(label);
+
+        let input;
+        if (f.options) {
+          input = document.createElement("select");
+          f.options.forEach(o => {
+            const option = document.createElement("option");
+            option.value = o;
+            option.textContent = o.charAt(0) + o.slice(1).toLowerCase();
+            input.appendChild(option);
+          });
+        } else {
+          input = document.createElement("input");
+          input.type = f.type || "text";
+          input.placeholder = f.placeholder || "";
+          input.autocomplete = "off";
+        }
+        input.id = "f-" + f.name;
+        input.name = f.name;
+        input.className = "input";
+        wrap.appendChild(input);
+        addFields.appendChild(wrap);
+      });
+
+      dialog.showModal();
+    }
+
+    addForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const config = FORMS[currentForm];
+      const body = {};
+
+      for (const f of config.fields) {
+        const value = document.getElementById("f-" + f.name).value.trim();
+        if (f.required && !value) {
+          addError.textContent = "Please fill in: " + f.label.replace(" (optional)", "") + ".";
+          return;
+        }
+        if (value) body[f.name] = value;
+      }
+
+      addSubmit.disabled = true;
+      addSubmit.textContent = "Saving...";
+      addError.textContent = "";
+
+      try {
+        await EGAuth.api(config.endpoint, { method: "POST", body: body });
+        dialog.close();
+        showToast("Saved.");
+        await loadTab(currentForm);
+        if (currentForm === "residents" || currentForm === "guards") { /* lists reload above */ }
+        if (currentForm === "residents") loadTab("houses").catch(() => {});
+      } catch (error) {
+        addError.textContent = error.message;
+      } finally {
+        addSubmit.disabled = false;
+        addSubmit.textContent = "Save";
+      }
+    });
+
+    document.getElementById("add-cancel").addEventListener("click", () => dialog.close());
+    addBtn.addEventListener("click", openDialog);
+    document.querySelectorAll('input[name="tab"]').forEach(r => r.addEventListener("change", updateAddButton));
+    ["houses", "residents", "guards"].forEach(tab => {
+      document.getElementById("search-" + tab).addEventListener("input", () => renderTab(tab));
+    });
+    document.getElementById("rules-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      showToast("Rules saved on this page only. They are not connected to the backend yet.");
+    });
+
+    // ----- Start -----
+    function showGate(title, message) {
+      document.getElementById("gate-title").textContent = title;
+      document.getElementById("gate-text").textContent = message;
+      document.getElementById("gate").hidden = false;
+      document.getElementById("content").hidden = true;
+    }
+
+    function start() {
+      const user = EGAuth.getUser();
+      if (!EGAuth.getToken() || !user) {
+        showGate("Please log in", "You need to log in as an estate admin to use this page.");
+        return;
+      }
+      if (user.role !== "ADMIN" && user.role !== "SUPER_ADMIN") {
+        showGate("Admins only", "This page is for estate admins.");
+        return;
+      }
+
+      document.getElementById("user-name").textContent = user.fullName || "Estate admin";
+      const estate = EGAuth.getEstate();
+      if (estate && estate.name) {
+        document.getElementById("subtitle").textContent = estate.name + " \u00B7 houses, residents, guards and the estate rules.";
+      }
+      document.getElementById("content").hidden = false;
+
+      EGAuth.setSlowHandler(() => setStatus("The server is waking up. This can take up to a minute, please wait...", false));
+
+      // Links from other pages: estate-settings.html?tab=residents&add=1
+      const params = new URLSearchParams(window.location.search);
+      const wantedTab = params.get("tab");
+      if (["houses", "residents", "guards", "rules"].includes(wantedTab)) {
+        document.getElementById("tab-" + wantedTab).checked = true;
+      }
+      updateAddButton();
+      loadAll();
+      if (params.get("add") === "1" && FORMS[currentTab()]) openDialog();
+    }
+
+    start();
+  </script>
+</body>
 </html>

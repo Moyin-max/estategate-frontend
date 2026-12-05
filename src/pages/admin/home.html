@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&display=swap">
   <link rel="stylesheet" href="../../css/style.css">
   <link rel="stylesheet" href="../../css/home.css">
+  <script src="../../js/config.js"></script>
 </head>
 
 <body>
@@ -56,7 +57,7 @@
 
 
       <div class="profile-box">
-        <p class="profile-name">Mrs. Eze</p>
+        <p class="profile-name" id="profile-name">Mrs. Eze</p>
         <a href="./adminprofile.html" class="profile-link">My profile</a>
       </div>
     </div>
@@ -67,10 +68,10 @@
       <!-- Greeting and export button -->
       <div class="top-row">
         <div>
-          <h1>Hello, Mrs. Eze</h1>
+          <h1>Hello, <span id="greeting-name">Mrs. Eze</span></h1>
           <p class="subtitle">Here is what is happening at the estate today.</p>
         </div>
-        <button class="export-btn" id="export-report-btn">
+        <button class="export-btn" id="export-report-btn" type="button">
           Export report
         </button>
       </div>
@@ -107,16 +108,17 @@
                 <p class="main-text"><b>Tunde K.</b> was refused at 6:02 pm</p>
                 <p class="small-text">On the blocked list, blocked by House 3</p>
               </div>
-              <button class="text-btn">View visit</button>
+              <a href="./visit-details.html?id=1" class="text-btn">View visit</a>
             </div>
             <div class="box-row tall">
               <div>
                 <p class="main-text"><b>Hauwa M.</b> has not signed up yet</p>
                 <p class="small-text">Invited to House 9</p>
               </div>
-              <button class="text-btn">Send reminder</button>
+              <button class="text-btn" id="send-reminder-btn" type="button" data-name="Hauwa M.">Send reminder</button>
             </div>
           </div>
+          <p class="small-text" id="home-message" role="status" aria-live="polite"></p>
 
           <h2>Recent changes</h2>
           <div class="box">
@@ -144,15 +146,13 @@
 
           <h2>Quick actions</h2>
 
-          <button class="action-btn" disabled>
-            Add a resident
-          </button>
+          <a href="./estate-settings.html?tab=residents&add=1" class="action-btn">Add a resident</a>
 
-          <a href="./blocked-visitors.html" class="action-btn">
+          <a href="./blocked-visitors.html?add=1" class="action-btn">
             Block a visitor
           </a>
 
-          <a href="./estate-settings.html" class="action-btn">
+          <a href="./estate-settings.html?tab=rules" class="action-btn">
             Change the rules
           </a>
         </div>
@@ -162,20 +162,78 @@
 
   </div>
 
-  ```html
-  <script type="module">
+  <script>
+    // The backend address comes from src/js/config.js
+    const API_BASE = String(EG_CONFIG.API_BASE_URL).replace(/\/$/, "");
+    const getToken = () => localStorage.getItem("estategate_token");
+    const messageEl = document.getElementById("home-message");
+    let messageTimer;
+
+    function say(text, isError) {
+      messageEl.textContent = text;
+      messageEl.style.color = isError ? "#C0281D" : "";
+      clearTimeout(messageTimer);
+      messageTimer = setTimeout(() => { messageEl.textContent = ""; }, 6000);
+    }
+
+    // =========================
+    // NAME FROM THE LOGIN
+    // =========================
+    try {
+      const user = JSON.parse(localStorage.getItem("estategate_user"));
+      if (user && user.fullName) {
+        document.getElementById("greeting-name").textContent = user.fullName;
+        document.getElementById("profile-name").textContent = user.fullName;
+      }
+    } catch (error) {
+      // keep the sample name
+    }
+
+    // =========================
+    // SEND REMINDER
+    // =========================
+    // When the backend has an endpoint for reminders / resending an invite, put it here
+    // (for example "/api/admin/residents/remind") and send the request below.
+    const REMINDER_ENDPOINT = null;
+
+    const reminderButton = document.getElementById("send-reminder-btn");
+    if (reminderButton) {
+      reminderButton.addEventListener("click", async () => {
+        const name = reminderButton.dataset.name;
+
+        if (!REMINDER_ENDPOINT) {
+          say("Sending reminders is not connected to the backend yet, so nothing was sent to " + name + ".", true);
+          return;
+        }
+
+        reminderButton.disabled = true;
+        reminderButton.textContent = "Sending...";
+        try {
+          const response = await fetch(API_BASE + REMINDER_ENDPOINT, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Authorization: "Bearer " + getToken() },
+            body: JSON.stringify({ name: name })
+          });
+          if (!response.ok) throw new Error("Could not send the reminder.");
+          say("Reminder sent to " + name + ".", false);
+          reminderButton.textContent = "Reminder sent";
+        } catch (error) {
+          say(error.message, true);
+          reminderButton.disabled = false;
+          reminderButton.textContent = "Send reminder";
+        }
+      });
+    }
+
     // =========================
     // EXPORT REPORT
     // =========================
-
     const exportButton = document.getElementById("export-report-btn");
 
     if (exportButton) {
       exportButton.addEventListener("click", async () => {
-        const token = localStorage.getItem("estategate_token");
-
-        if (!token) {
-          alert("Please log in again to export the report.");
+        if (!getToken()) {
+          say("Please log in again to export the report.", true);
           return;
         }
 
@@ -183,18 +241,15 @@
         exportButton.textContent = "Exporting...";
 
         try {
-          const response = await fetch(
-            "http://localhost:5000/api/admin/visit-history/export",
-            {
-              method: "GET",
-              headers: {
-                Authorization: `Bearer ${token}`
-              }
-            }
-          );
+          const response = await fetch(API_BASE + "/api/admin/visit-history/export", {
+            method: "GET",
+            headers: { Authorization: "Bearer " + getToken() }
+          });
 
           if (!response.ok) {
-            throw new Error("Unable to export report.");
+            let reason = "Unable to export report.";
+            try { reason = (await response.json()).message || reason; } catch (error) { /* keep default */ }
+            throw new Error(reason);
           }
 
           const file = await response.blob();
@@ -211,7 +266,7 @@
           URL.revokeObjectURL(downloadUrl);
 
         } catch (error) {
-          alert(error.message);
+          say(error.message, true);
           console.error("Export error:", error);
 
         } finally {
@@ -224,9 +279,7 @@
     // =========================
     // VISITOR SEARCH
     // =========================
-
     const searchInput = document.getElementById("visitor-search");
-
     let searchTimeout;
 
     if (searchInput) {
@@ -234,17 +287,10 @@
         clearTimeout(searchTimeout);
 
         const searchValue = searchInput.value.trim();
-
-        if (!searchValue) {
-          return;
-        }
+        if (!searchValue) return;
 
         searchTimeout = setTimeout(async () => {
-          const token = localStorage.getItem("estategate_token");
-
-          if (!token) {
-            return;
-          }
+          if (!getToken()) return;
 
           try {
             const params = new URLSearchParams();
@@ -258,22 +304,16 @@
               params.set("name", searchValue);
             }
 
-            const response = await fetch(
-              `http://localhost:5000/api/admin/visit-history?${params.toString()}`,
-              {
-                method: "GET",
-                headers: {
-                  Authorization: `Bearer ${token}`
-                }
-              }
-            );
+            const response = await fetch(API_BASE + "/api/admin/visit-history?" + params.toString(), {
+              method: "GET",
+              headers: { Authorization: "Bearer " + getToken() }
+            });
 
-            if (!response.ok) {
-              throw new Error("Unable to search visit history.");
-            }
+            if (!response.ok) throw new Error("Unable to search visit history.");
 
             const data = await response.json();
 
+            // The results are only logged for now. Showing them needs the response shape.
             console.log("Search results:", data);
 
           } catch (error) {
@@ -283,49 +323,30 @@
       });
     }
 
-
     // =========================
     // ADMIN DASHBOARD STATS
     // =========================
-
     async function loadDashboardStats() {
-      const token = localStorage.getItem("estategate_token");
-
-      if (!token) {
+      if (!getToken()) {
         console.log("No admin token found.");
         return;
       }
 
       try {
-        const response = await fetch(
-          "http://localhost:5000/api/admin/dashboard",
-          {
-            method: "GET",
-            headers: {
-              Authorization: `Bearer ${token}`
-            }
-          }
-        );
+        const response = await fetch(API_BASE + "/api/admin/dashboard", {
+          method: "GET",
+          headers: { Authorization: "Bearer " + getToken() }
+        });
 
-        if (!response.ok) {
-          throw new Error("Unable to load dashboard statistics.");
-        }
+        if (!response.ok) throw new Error("Unable to load dashboard statistics.");
 
         const result = await response.json();
-
         console.log("Admin dashboard data:", result);
 
         /*
-          We are logging the response for now because
-          the exact JSON property names from the backend
-          response have not been provided yet.
-  
-          Once we know the response structure, we can
-          connect the values to:
-  
-          #visits-today
-          #inside-now
-          #refused-today
+          The numbers below stay as sample values until we know the property names
+          in the backend response. Then connect them to:
+            #visits-today   #inside-now   #refused-today
         */
 
       } catch (error) {
@@ -335,10 +356,6 @@
 
     loadDashboardStats();
   </script>
-  ```
-
-</body>
-
 
 </body>
 
