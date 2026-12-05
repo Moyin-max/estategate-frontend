@@ -8,6 +8,10 @@
   <link rel="stylesheet" href="../../css/style.css">
   <style>
     /* Styles used only on this page */
+    [hidden] {
+      display: none !important;
+    }
+
     .help-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -29,18 +33,30 @@
     }
 
     .upload {
+      display: block;
       border: 1px dashed #BDBDBD;
       border-radius: var(--radius);
       padding: 12px;
       color: var(--muted);
       font-size: 13px;
       background: var(--white);
+      cursor: pointer;
+    }
+
+    .upload input {
+      display: none;
     }
 
     .form-note {
       font-size: 12px;
       color: var(--muted);
       margin-top: 10px;
+    }
+
+    .form-message {
+      font-size: 13px;
+      margin-top: 10px;
+      min-height: 18px;
     }
 
     .accordion {
@@ -111,6 +127,7 @@
       border-radius: 10px;
       padding: 12px 16px;
       font-size: 13px;
+      margin-bottom: 8px;
     }
 
     .report small {
@@ -118,6 +135,12 @@
       color: var(--muted);
       font-size: 11px;
       margin-top: 2px;
+    }
+
+    @media (max-width: 900px) {
+      .help-grid {
+        grid-template-columns: 1fr;
+      }
     }
   </style>
 </head>
@@ -133,9 +156,10 @@
         <a href="./blocked-visitors.html">Blocked visitors</a>
         <a href="./estate-settings.html">Estate setup</a>
         <a href="./activity-log.html">Activity log</a>
-        <a href="./help-and-support.html">Help and support</a>
+        <a href="./help-and-support.html" class="active">Help and support</a>
       </nav>
-      <div class="user-box"><strong>Estate admin</strong><br>Log out</div>
+      <a href="../auth/login.html" id="logout-link" class="user-box" style="text-decoration:none;color:inherit;"><strong
+          id="user-name">Estate admin</strong><br>Log out</a>
     </aside>
 
     <main class="main">
@@ -150,16 +174,16 @@
         <!-- Left: report a problem -->
         <section>
           <h2>Report a problem</h2>
-          <form>
+          <form id="report-form" novalidate>
             <div class="field">
-              <select class="input">
+              <select id="report-type" class="input">
                 <option>Something is not working</option>
                 <option>I need help using a feature</option>
                 <option>Something else</option>
               </select>
             </div>
             <div class="field">
-              <select class="input">
+              <select id="report-screen" class="input">
                 <option>Screen: Visit history</option>
                 <option>Screen: Visitors inside</option>
                 <option>Screen: Blocked visitors</option>
@@ -168,11 +192,15 @@
               </select>
             </div>
             <div class="field">
-              <textarea class="input" placeholder="What happened?"></textarea>
+              <textarea id="report-text" class="input" placeholder="What happened?"></textarea>
             </div>
-            <div class="field upload">Add a screenshot (optional)</div>
+            <label class="field upload">
+              <span id="upload-text">Add a screenshot (optional)</span>
+              <input id="report-file" type="file" accept="image/*">
+            </label>
             <button type="submit" class="btn btn-block">Send report</button>
-            <p class="form-note">We reply to the phone number on your account.</p>
+            <p id="form-message" class="form-message" role="status" aria-live="polite"></p>
+            <p class="form-note">We reply to the email address on your account.</p>
           </form>
         </section>
 
@@ -182,11 +210,13 @@
           <div class="accordion">
             <details>
               <summary>I forgot my password</summary>
-              <p>Go to the log in page and choose "Forgot password?". We will text you a 6-digit code.</p>
+              <p>Go to the log in page and choose "Forgot password?". We will email you a link to choose a new password.
+                The link works for 10 minutes.</p>
             </details>
             <details>
               <summary>A guard cannot log in</summary>
-              <p>Check that the guard's account is active in Estate setup, then ask them to reset their password.</p>
+              <p>Check that the guard's account exists in Estate setup, then ask them to log in with their username. If
+                they forgot their password, an admin can reset it.</p>
             </details>
             <details>
               <summary>A visit is missing from the history</summary>
@@ -194,7 +224,8 @@
             </details>
             <details>
               <summary>How do I add a new guard?</summary>
-              <p>Open Estate setup, choose the Guards tab, then add the guard's name and phone number.</p>
+              <p>Open Estate setup, choose the Guards tab, click Add guard, then enter the guard's name, phone number,
+                email, a username and a temporary password.</p>
             </details>
           </div>
 
@@ -205,14 +236,108 @@
           </div>
 
           <h2>Your reports</h2>
-          <div class="report">
-            <div>Visit missing from history<small>Sent 24 Nov</small></div>
-            <span class="badge badge-purple">Open</span>
-          </div>
+          <div id="reports"></div>
         </section>
       </div>
     </main>
   </div>
+
+  <script>
+    const REPORTS_KEY = "eg_reports";
+    const form = document.getElementById("report-form");
+    const messageEl = document.getElementById("form-message");
+    const reportsEl = document.getElementById("reports");
+    const fileInput = document.getElementById("report-file");
+    let messageTimer;
+
+    function say(text, isError) {
+      messageEl.textContent = text;
+      messageEl.style.color = isError ? "#C0281D" : "#1E7B45";
+      clearTimeout(messageTimer);
+      messageTimer = setTimeout(() => { messageEl.textContent = ""; }, 8000);
+    }
+
+    function readReports() {
+      try {
+        const list = JSON.parse(localStorage.getItem(REPORTS_KEY));
+        if (Array.isArray(list)) return list;
+      } catch (error) { /* use the sample below */ }
+      return [{ id: "r0", title: "Visit missing from history", sent: "24 Nov", status: "Open" }];
+    }
+
+    function saveReports(list) {
+      try { localStorage.setItem(REPORTS_KEY, JSON.stringify(list)); } catch (error) { /* ignore */ }
+    }
+
+    function renderReports() {
+      reportsEl.innerHTML = "";
+      readReports().forEach(r => {
+        const row = document.createElement("div");
+        row.className = "report";
+
+        const info = document.createElement("div");
+        info.textContent = r.title;
+        const small = document.createElement("small");
+        small.textContent = "Sent " + r.sent;
+        info.appendChild(small);
+
+        const badge = document.createElement("span");
+        badge.className = "badge badge-purple";
+        badge.textContent = r.status;
+
+        row.appendChild(info);
+        row.appendChild(badge);
+        reportsEl.appendChild(row);
+      });
+    }
+
+    // Name and log out
+    try {
+      const user = JSON.parse(localStorage.getItem("estategate_user"));
+      if (user && user.fullName) document.getElementById("user-name").textContent = user.fullName;
+    } catch (error) { /* keep the sample name */ }
+
+    document.getElementById("logout-link").addEventListener("click", () => {
+      ["estategate_token", "estategate_user", "estategate_estate", "estategate_must_reset"].forEach(k => {
+        try { localStorage.removeItem(k); } catch (error) { /* ignore */ }
+      });
+    });
+
+    fileInput.addEventListener("change", () => {
+      document.getElementById("upload-text").textContent =
+        fileInput.files.length ? "Screenshot: " + fileInput.files[0].name : "Add a screenshot (optional)";
+    });
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const type = document.getElementById("report-type").value;
+      const screen = document.getElementById("report-screen").value.replace("Screen: ", "");
+      const text = document.getElementById("report-text").value.trim();
+
+      if (text.length < 10) {
+        say("Please tell us what happened (at least a short sentence).", true);
+        return;
+      }
+
+      const list = readReports();
+      list.unshift({
+        id: "r" + Date.now(),
+        title: text.length > 40 ? text.slice(0, 40) + "..." : text,
+        type: type,
+        screen: screen,
+        sent: new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short" }),
+        status: "Open"
+      });
+      saveReports(list);
+
+      form.reset();
+      document.getElementById("upload-text").textContent = "Add a screenshot (optional)";
+      renderReports();
+      say("Report saved on this device. It has not reached the support team yet, because sending is not connected to the backend.", false);
+    });
+
+    renderReports();
+  </script>
 </body>
 
 </html>
