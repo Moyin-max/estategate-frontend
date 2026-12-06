@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,28 +9,82 @@
   <script src="../../js/store.js"></script>
   <style>
     /* Styles used only on this page */
-    [hidden] { display: none !important; }
-    .pass-grid { display: grid; grid-template-columns: minmax(300px, 520px) minmax(240px, 320px); gap: 32px; align-items: start; }
-    .field { margin-bottom: 14px; }
-    .field label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 6px; }
-    .field .hint { font-size: 11px; color: var(--muted); margin-top: 4px; }
-    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .form-error { color: var(--red); font-size: 13px; min-height: 18px; margin-bottom: 8px; }
-    .steps-box h3 { font-size: 14px; margin-bottom: 10px; color: var(--ink); }
-    .steps-box ol { padding-left: 18px; font-size: 12px; line-height: 1.8; }
-    @media (max-width: 900px) { .pass-grid { grid-template-columns: 1fr; } }
+    [hidden] {
+      display: none !important;
+    }
+
+    .pass-grid {
+      display: grid;
+      grid-template-columns: minmax(300px, 520px) minmax(240px, 320px);
+      gap: 32px;
+      align-items: start;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .field .hint {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .two {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .form-error {
+      color: var(--red);
+      font-size: 13px;
+      min-height: 18px;
+      margin-bottom: 8px;
+    }
+
+    .steps-box h3 {
+      font-size: 14px;
+      margin-bottom: 10px;
+      color: var(--ink);
+    }
+
+    .steps-box ol {
+      padding-left: 18px;
+      font-size: 12px;
+      line-height: 1.8;
+    }
+
+    @media (max-width: 900px) {
+      .pass-grid {
+        grid-template-columns: 1fr;
+      }
+    }
   </style>
+  <script src="../../js/config.js"></script>
+  <script src="../../js/services/role-guard.js"></script>
 </head>
+
 <body>
   <div class="layout">
     <aside class="sidebar">
-      <a href="dashboard.html" class="brand" style="text-decoration:none;color:inherit;"><span class="brand-logo">E</span> EstateGate</a>
+      <a href="./dashboard.html" class="brand" style="text-decoration:none;color:inherit;"><span
+          class="brand-logo">E</span> EstateGate</a>
       <nav class="nav">
-        <a href="create-pass.html" class="active">New visitor pass</a>
-        <a href="dashboard.html">My passes</a>
-        <a href="approve-visitor.html">Walk-in requests <span id="walkin-badge" class="badge badge-purple" hidden>0</span></a>
+        <a href="./create-pass.html" class="active">New visitor pass</a>
+        <a href="./dashboard.html">My passes</a>
+        <a href="./approve-visitor.html">Walk-in requests <span id="walkin-badge" class="badge badge-purple"
+            hidden>0</span></a>
       </nav>
-      <a href="residenceprofile.html" class="user-box" style="text-decoration:none;color:inherit;"><strong>Ada O.</strong><br>My profile</a>
+      <a href="./residenceprofile.html" class="user-box" style="text-decoration:none;color:inherit;"><strong>Ada
+          O.</strong><br>My profile</a>
     </aside>
 
     <main class="main">
@@ -44,7 +99,8 @@
         <form id="pass-form" novalidate>
           <div class="field">
             <label for="visitor">Visitor's name</label>
-            <input id="visitor" name="visitor" class="input" type="text" placeholder="e.g. Chidi Okafor" autocomplete="off">
+            <input id="visitor" name="visitor" class="input" type="text" placeholder="e.g. Chidi Okafor"
+              autocomplete="off">
           </div>
           <div class="field">
             <label for="phone">Visitor's phone number (optional)</label>
@@ -137,4 +193,5 @@
     EG.refreshBadges();
   </script>
 </body>
+
 </html>
