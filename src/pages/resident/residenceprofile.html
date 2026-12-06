@@ -7,6 +7,8 @@
   <link rel="stylesheet" href="../../css/style.css">
   <link rel="stylesheet" href="../../css/adminprofile.css">
   <title>My Profile</title>
+  <script src="../../js/config.js"></script>
+  <script src="../../js/services/role-guard.js"></script>
 </head>
 
 <body>
@@ -18,13 +20,13 @@
       </div>
 
       <nav class="nav" aria-label="Main">
-        <a href="#" class="nav-link">New visitor pass</a>
-        <a href="#" class="nav-link">My passes</a>
-        <a href="#" class="nav-link">Walk-in requests</a>
+        <a href="./create-pass.html" class="nav-link">New visitor pass</a>
+        <a href="./dashboard.html" class="nav-link">My passes</a>
+        <a href="./approve-visitor.html" class="nav-link">Walk-in requests</a>
       </nav>
 
-      <a href="#" class="account" aria-current="page">
-        <strong>Ada O.</strong>
+      <a href="./residenceprofile.html" class="account" aria-current="page">
+        <strong id="nav-name">Ada O.</strong>
         <span>My profile</span>
       </a>
     </aside>
@@ -34,12 +36,12 @@
       <p class="sub">Your details and how we reach you.</p>
 
       <div class="columns">
-        <form class="form" action="#" method="post">
+        <form class="form" id="profile-form" action="#" method="post" novalidate>
           <div class="identity">
-            <span class="avatar" aria-hidden="true">AO</span>
+            <span class="avatar" id="avatar" aria-hidden="true">AO</span>
             <div>
-              <div class="name">Ada O.</div>
-              <span class="tag">Resident, House 12</span>
+              <div class="name" id="id-name">Ada O.</div>
+              <span class="tag" id="id-tag">Resident, House 12</span>
             </div>
           </div>
 
@@ -54,12 +56,19 @@
           </div>
 
           <div class="field">
+            <label for="email">Email address</label>
+            <input id="email" type="email" value="" disabled aria-describedby="email-help">
+            <p id="email-help" class="help">We email you a link if you forget your password.</p>
+          </div>
+
+          <div class="field">
             <label for="house">House</label>
             <input id="house" type="text" value="House 12" disabled aria-describedby="house-help">
             <p id="house-help" class="help">Only your estate admin can change this.</p>
           </div>
 
           <button class="btn-primary" type="submit">Save changes</button>
+          <p id="profile-message" class="help" role="status" aria-live="polite"></p>
         </form>
 
         <div class="side">
@@ -69,21 +78,21 @@
               <li>
                 <span id="t1">Push notification for walk-in requests</span>
                 <label class="switch">
-                  <input type="checkbox" role="switch" aria-labelledby="t1" checked>
+                  <input type="checkbox" id="pref-push" role="switch" aria-labelledby="t1" checked>
                   <span class="track"></span>
                 </label>
               </li>
               <li>
                 <span id="t2">Text message for walk-in requests</span>
                 <label class="switch">
-                  <input type="checkbox" role="switch" aria-labelledby="t2" checked>
+                  <input type="checkbox" id="pref-text" role="switch" aria-labelledby="t2" checked>
                   <span class="track"></span>
                 </label>
               </li>
               <li>
                 <span id="t3">Tell me when my visitor arrives</span>
                 <label class="switch">
-                  <input type="checkbox" role="switch" aria-labelledby="t3" checked>
+                  <input type="checkbox" id="pref-arrive" role="switch" aria-labelledby="t3" checked>
                   <span class="track"></span>
                 </label>
               </li>
@@ -97,12 +106,83 @@
 
           <section class="card">
             <h2>Password</h2>
-            <button class="btn-soft" type="button">Change password</button>
+            <button class="btn-soft" id="change-password" type="button">Change password</button>
+            <button class="btn-soft" id="logout-btn" type="button" style="margin-left: 8px;">Log out</button>
           </section>
         </div>
       </div>
     </main>
   </div>
+
+  <script>
+    const message = document.getElementById("profile-message");
+    let messageTimer;
+
+    function say(text, isError) {
+      message.textContent = text;
+      message.style.color = isError ? "#C0281D" : "";
+      clearTimeout(messageTimer);
+      messageTimer = setTimeout(() => { message.textContent = ""; }, 6000);
+    }
+
+    function readJson(key) {
+      try { return JSON.parse(localStorage.getItem(key)); } catch (error) { return null; }
+    }
+
+    // ----- Fill the page with the person who logged in -----
+    const user = readJson("estategate_user");
+    if (user) {
+      const name = user.fullName || "Resident";
+      const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join("");
+
+      document.getElementById("nav-name").textContent = name;
+      document.getElementById("id-name").textContent = name;
+      document.getElementById("avatar").textContent = initials || "R";
+      document.getElementById("full-name").value = name;
+      document.getElementById("phone").value = user.phoneNumber || "";
+      document.getElementById("email").value = user.email || "";
+      document.getElementById("house").value = user.houseNumber || "";
+      document.getElementById("id-tag").textContent = "Resident" + (user.houseNumber ? ", " + user.houseNumber : "");
+    }
+
+    // ----- Save changes (the backend has no profile update yet) -----
+    document.getElementById("profile-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (document.getElementById("full-name").value.trim().length < 2) {
+        say("Please enter your full name.", true);
+        return;
+      }
+      say("Saving profile changes is not connected to the backend yet, so nothing was changed.", true);
+    });
+
+    // ----- "How we tell you" choices (kept on this device only for now) -----
+    const prefIds = ["pref-push", "pref-text", "pref-arrive"];
+    const saved = readJson("estategate_prefs") || {};
+    prefIds.forEach(id => {
+      const box = document.getElementById(id);
+      if (id in saved) box.checked = saved[id];
+      box.addEventListener("change", () => {
+        const current = {};
+        prefIds.forEach(p => { current[p] = document.getElementById(p).checked; });
+        try { localStorage.setItem("estategate_prefs", JSON.stringify(current)); } catch (error) { /* ignore */ }
+        say("Saved on this device.", false);
+      });
+    });
+
+    // ----- Change password: send a reset link to their email -----
+    document.getElementById("change-password").addEventListener("click", () => {
+      const email = (user && user.email) || "";
+      window.location.href = "../auth/reset-password.html" + (email ? "?email=" + encodeURIComponent(email) : "");
+    });
+
+    // ----- Log out -----
+    document.getElementById("logout-btn").addEventListener("click", () => {
+      ["estategate_token", "estategate_user", "estategate_estate", "estategate_must_reset"].forEach(k => {
+        try { localStorage.removeItem(k); } catch (error) { /* ignore */ }
+      });
+      window.location.href = "../auth/login.html";
+    });
+  </script>
 </body>
 
 </html>

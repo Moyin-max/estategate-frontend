@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,29 +9,95 @@
   <script src="../../js/store.js"></script>
   <style>
     /* Styles used only on this page */
-    [hidden] { display: none !important; }
-    .section-title { font-size: 16px; margin: 22px 0 10px; }
-    .cards { display: flex; flex-direction: column; gap: 12px; max-width: 760px; }
-    .request { display: flex; justify-content: space-between; align-items: center; gap: 16px; background: var(--white); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; }
-    .request h3 { font-size: 16px; }
-    .request p { color: var(--muted); font-size: 13px; margin-top: 4px; }
-    .buttons { display: flex; gap: 8px; flex-shrink: 0; }
-    .buttons .btn { padding: 10px 18px; }
-    .empty { text-align: center; padding: 28px; color: var(--muted); background: var(--white); border: 1px solid var(--border); border-radius: 10px; max-width: 760px; }
-    .toast { min-height: 20px; margin-top: 14px; font-size: 13px; font-weight: 600; color: var(--green); }
-    @media (max-width: 700px) { .request { flex-direction: column; align-items: flex-start; } }
+    [hidden] {
+      display: none !important;
+    }
+
+    .section-title {
+      font-size: 16px;
+      margin: 22px 0 10px;
+    }
+
+    .cards {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-width: 760px;
+    }
+
+    .request {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+
+    .request h3 {
+      font-size: 16px;
+    }
+
+    .request p {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 4px;
+    }
+
+    .buttons {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .buttons .btn {
+      padding: 10px 18px;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 28px;
+      color: var(--muted);
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      max-width: 760px;
+    }
+
+    .toast {
+      min-height: 20px;
+      margin-top: 14px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--green);
+    }
+
+    @media (max-width: 700px) {
+      .request {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
   </style>
+  <script src="../../js/config.js"></script>
+  <script src="../../js/services/role-guard.js"></script>
 </head>
+
 <body>
   <div class="layout">
     <aside class="sidebar">
-      <a href="dashboard.html" class="brand" style="text-decoration:none;color:inherit;"><span class="brand-logo">E</span> EstateGate</a>
+      <a href="./dashboard.html" class="brand" style="text-decoration:none;color:inherit;"><span
+          class="brand-logo">E</span> EstateGate</a>
       <nav class="nav">
-        <a href="create-pass.html">New visitor pass</a>
-        <a href="dashboard.html">My passes</a>
-        <a href="approve-visitor.html" class="active">Walk-in requests <span id="walkin-badge" class="badge badge-purple" hidden>0</span></a>
+        <a href="./create-pass.html">New visitor pass</a>
+        <a href="./dashboard.html">My passes</a>
+        <a href="./approve-visitor.html" class="active">Walk-in requests <span id="walkin-badge"
+            class="badge badge-purple" hidden>0</span></a>
       </nav>
-      <a href="residenceprofile.html" class="user-box" style="text-decoration:none;color:inherit;"><strong>Ada O.</strong><br>My profile</a>
+      <a href="./residenceprofile.html" class="user-box" style="text-decoration:none;color:inherit;"><strong>Ada
+          O.</strong><br>My profile</a>
     </aside>
 
     <main class="main">
@@ -41,7 +108,8 @@
         </div>
       </div>
 
-      <div class="info" style="max-width:760px;">The guard waits about 3 minutes for your answer. If you do not reply, the visitor is not let in.</div>
+      <div class="info" style="max-width:760px;">The guard waits about 3 minutes for your answer. If you do not reply,
+        the visitor is not let in.</div>
 
       <h2 class="section-title">Waiting for you</h2>
       <div id="pending" class="cards"></div>
@@ -139,4 +207,5 @@
     render();
   </script>
 </body>
+
 </html>
