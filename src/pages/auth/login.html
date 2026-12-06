@@ -84,12 +84,10 @@
       message.textContent = "";
 
       try {
-        const data = await EGAuth.login(identifier, password);
-        const user = data && (data.user || (data.data && data.data.user));
-        const role = (user && user.role) || (data && data.role) || "";
+        await EGAuth.login(identifier, password);
         message.style.color = "#6633d6";
         message.textContent = "Welcome back!";
-        window.location.href = EGAuth.pageForRole(role);
+        window.location.href = "./welcome.html";
       } catch (error) {
         message.textContent = error.message;
         button.disabled = false;
