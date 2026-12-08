@@ -1,88 +1,44 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>EstateGate - New visitor pass</title>
   <link rel="stylesheet" href="../../css/style.css">
-  <script src="../../js/store.js"></script>
+  <script src="../../js/config.js"></script>
+  <script src="../../js/services/auth-api.js"></script>
+  <script src="../../js/services/data.js"></script>
+  <script src="../../js/services/role-guard.js"></script>
   <style>
-    /* Styles used only on this page */
-    [hidden] {
-      display: none !important;
-    }
-
-    .pass-grid {
-      display: grid;
-      grid-template-columns: minmax(300px, 520px) minmax(240px, 320px);
-      gap: 32px;
-      align-items: start;
-    }
-
-    .field {
-      margin-bottom: 14px;
-    }
-
-    .field label {
-      display: block;
-      font-size: 12px;
-      font-weight: 700;
-      margin-bottom: 6px;
-    }
-
-    .field .hint {
-      font-size: 11px;
-      color: var(--muted);
-      margin-top: 4px;
-    }
-
-    .two {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-
-    .form-error {
-      color: var(--red);
-      font-size: 13px;
-      min-height: 18px;
-      margin-bottom: 8px;
-    }
-
-    .steps-box h3 {
-      font-size: 14px;
-      margin-bottom: 10px;
-      color: var(--ink);
-    }
-
-    .steps-box ol {
-      padding-left: 18px;
-      font-size: 12px;
-      line-height: 1.8;
-    }
-
-    @media (max-width: 900px) {
-      .pass-grid {
-        grid-template-columns: 1fr;
-      }
-    }
+    [hidden] { display: none !important; }
+    .status-line { font-size: 13px; color: var(--muted); min-height: 18px; margin-bottom: 10px; }
+    .status-line.error { color: var(--red); }
+    .toast { min-height: 20px; margin-top: 12px; font-size: 13px; font-weight: 600; color: var(--green); }
+    .empty { text-align: center; padding: 28px; color: var(--muted); background: var(--white); border: 1px solid var(--border); border-radius: 10px; margin-top: 12px; font-size: 13px; }
+    .table tbody tr.click { cursor: pointer; }
+    .table tbody tr.click:hover { background: var(--lavender); }
+    .table td a { color: var(--purple); font-weight: 700; text-decoration: none; }
+    .pass-grid { display: grid; grid-template-columns: minmax(300px, 520px) minmax(240px, 320px); gap: 32px; align-items: start; }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 6px; }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .steps-box h3 { font-size: 14px; margin-bottom: 10px; color: var(--ink); }
+    .steps-box ol { padding-left: 18px; font-size: 12px; line-height: 1.8; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    @media (max-width: 900px) { .pass-grid { grid-template-columns: 1fr; } }
   </style>
 </head>
-
 <body>
   <div class="layout">
     <aside class="sidebar">
-      <a href="./dashboard.html" class="brand" style="text-decoration:none;color:inherit;"><span
-          class="brand-logo">E</span> EstateGate</a>
+      <a href="dashboard.html" class="brand" style="text-decoration:none;color:inherit;"><span class="brand-logo">E</span> EstateGate</a>
       <nav class="nav">
-        <a href="./create-pass.html" class="active">New visitor pass</a>
-        <a href="./dashboard.html">My passes</a>
-        <a href="./approve-visitor.html">Walk-in requests <span id="walkin-badge" class="badge badge-purple"
-            hidden>0</span></a>
+        <a href="dashboard.html">Home</a>
+        <a href="create-pass.html" class="active">New visitor pass</a>
+        <a href="my-passes.html">My passes</a>
+        <a href="approve-visitor.html">Walk-in requests <span id="walkin-badge" class="badge badge-purple" hidden>0</span></a>
       </nav>
-      <a href="./residenceprofile.html" class="user-box" style="text-decoration:none;color:inherit;"><strong>Ada
-          O.</strong><br>My profile</a>
+      <a href="residenceprofile.html" class="user-box" style="text-decoration:none;color:inherit;"><strong>Resident</strong><br>My profile</a>
     </aside>
 
     <main class="main">
@@ -97,11 +53,10 @@
         <form id="pass-form" novalidate>
           <div class="field">
             <label for="visitor">Visitor's name</label>
-            <input id="visitor" name="visitor" class="input" type="text" placeholder="e.g. Chidi Okafor"
-              autocomplete="off">
+            <input id="visitor" name="visitor" class="input" type="text" placeholder="e.g. Chidi Okafor" autocomplete="off">
           </div>
           <div class="field">
-            <label for="phone">Visitor's phone number (optional)</label>
+            <label for="phone">Visitor's phone number</label>
             <input id="phone" name="phone" class="input" type="tel" placeholder="e.g. 08012345678" autocomplete="off">
           </div>
           <div class="field">
@@ -128,68 +83,99 @@
               </select>
             </div>
           </div>
-          <p id="form-error" class="form-error" role="alert"></p>
-          <button type="submit" class="btn btn-block">Create pass</button>
+          <p id="status" class="status-line error" role="alert"></p>
+          <button type="submit" id="submit-btn" class="btn btn-block">Create pass</button>
         </form>
 
         <aside class="info steps-box">
           <h3>How it works</h3>
           <ol>
-            <li>We make a 6-digit code and a QR code.</li>
+            <li>We make a pass code and a QR code.</li>
             <li>You share it with your visitor on WhatsApp or SMS.</li>
             <li>The guard scans it or types the code at the gate.</li>
-            <li>The pass works once, then it is marked as used.</li>
+            <li>When your visitor is inside, you can make an exit pass for them to leave.</li>
           </ol>
         </aside>
       </div>
+      <p id="toast" class="toast" role="status" aria-live="polite"></p>
     </main>
   </div>
 
   <script>
+    const statusEl = document.getElementById("status");
+    const toast = document.getElementById("toast");
+    let toastTimer;
+
+    function setStatus(text, isError) {
+      statusEl.textContent = text;
+      statusEl.className = "status-line" + (isError ? " error" : "");
+    }
+    function showToast(message) {
+      toast.textContent = message;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { toast.textContent = ""; }, 4000);
+    }
+    function addCell(tr, text, bold) {
+      const td = document.createElement("td");
+      td.textContent = text === undefined || text === null || text === "" ? "-" : text;
+      if (bold) td.style.fontWeight = "700";
+      tr.appendChild(td);
+      return td;
+    }
+    function addBadgeCell(tr, status) {
+      const info = EGData.statusInfo(status);
+      const td = document.createElement("td");
+      const badge = document.createElement("span");
+      badge.className = "badge " + info[1];
+      badge.textContent = info[0];
+      td.appendChild(badge);
+      tr.appendChild(td);
+    }
+    function setWalkinBadge(count) {
+      const badge = document.getElementById("walkin-badge");
+      if (!badge) return;
+      badge.textContent = count;
+      badge.hidden = !count;
+    }
+    EGAuth.setSlowHandler(() => setStatus("The server is waking up. This can take up to a minute, please wait...", false));
+
     const form = document.getElementById("pass-form");
-    const errorBox = document.getElementById("form-error");
-    form.elements["validFrom"].value = EG.inputValue(new Date());
+    const submitBtn = document.getElementById("submit-btn");
+    form.elements["validFrom"].value = EGData.inputValue(new Date());
 
-    form.addEventListener("submit", (event) => {
+    form.addEventListener("submit", async (event) => {
       event.preventDefault();
-
       const visitor = form.elements["visitor"].value.trim();
       const phone = form.elements["phone"].value.trim();
       const purpose = form.elements["purpose"].value;
       const start = new Date(form.elements["validFrom"].value);
       const hours = Number(form.elements["validFor"].value);
 
-      if (!visitor) {
-        errorBox.textContent = "Please enter your visitor's name.";
-        return;
-      }
-      if (isNaN(start.getTime())) {
-        errorBox.textContent = "Please choose when the pass starts.";
-        return;
-      }
-
+      if (!visitor) { setStatus("Please enter your visitor's name.", true); return; }
+      if (phone.replace(/\D/g, "").length < 10) { setStatus("Please enter your visitor's phone number.", true); return; }
+      if (isNaN(start.getTime())) { setStatus("Please choose when the pass starts.", true); return; }
       const end = new Date(start.getTime() + hours * 3600000);
-      const pass = {
-        id: "p" + Date.now(),
-        visitor: visitor,
-        phone: phone,
-        purpose: purpose,
-        code: EG.newCode(),
-        validFrom: start.toISOString(),
-        validUntil: end.toISOString(),
-        status: "active",
-        createdAt: new Date().toISOString()
-      };
 
-      const passes = EG.load(EG.KEYS.passes);
-      passes.unshift(pass);
-      EG.save(EG.KEYS.passes, passes);
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Creating...";
+      setStatus("", false);
 
-      window.location.href = "qr-pass.html?id=" + encodeURIComponent(pass.id);
+      try {
+        const pass = await EGData.resident.createPass({
+          visitorName: visitor,
+          visitorPhone: phone,
+          purpose: purpose,
+          validFrom: start.toISOString(),
+          validTo: end.toISOString()
+        });
+        try { sessionStorage.setItem("eg_last_pass", JSON.stringify(pass)); } catch (error) { /* ignore */ }
+        window.location.href = "qr-pass.html?id=" + encodeURIComponent(pass.id || "last");
+      } catch (error) {
+        setStatus(error.message, true);
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Create pass";
+      }
     });
-
-    EG.refreshBadges();
   </script>
 </body>
-
 </html>

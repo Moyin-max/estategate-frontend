@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EstateGate - Platform overview</title>
+  <link rel="stylesheet" href="../../css/style.css">
+  <script src="../../js/config.js"></script>
+  <script src="../../js/services/auth-api.js"></script>
+  <script src="../../js/services/data.js"></script>
+  <script src="../../js/services/role-guard.js"></script>
+  <style>
+    [hidden] { display: none !important; }
+    .status-line { font-size: 13px; color: var(--muted); min-height: 18px; margin-bottom: 10px; }
+    .status-line.error { color: var(--red); }
+    .toast { min-height: 20px; margin-top: 12px; font-size: 13px; font-weight: 600; color: var(--green); }
+    .empty { text-align: center; padding: 28px; color: var(--muted); background: var(--white); border: 1px solid var(--border); border-radius: 10px; margin-top: 12px; font-size: 13px; }
+    .mono { font-family: Consolas, "Courier New", monospace; font-weight: 700; letter-spacing: 1px; }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <a href="home.html" class="brand" style="text-decoration:none;color:inherit;"><span class="brand-logo">E</span> EstateGate</a>
+      <nav class="nav">
+        <a href="home.html" class="active">Overview</a>
+        <a href="estates.html">Estates</a>
+      </nav>
+      <a href="profile.html" class="user-box" style="text-decoration:none;color:inherit;"><strong>Super admin</strong><br>My profile</a>
+    </aside>
+
+    <main class="main">
+      <div class="page-head">
+        <div>
+          <h1>Platform overview</h1>
+          <p>Every estate on EstateGate, at a glance.</p>
+        </div>
+        <a href="estates.html?add=1" class="btn">Create an estate</a>
+      </div>
+
+      <p id="status" class="status-line" role="status" aria-live="polite"></p>
+
+      <section id="cards" class="stats" aria-label="Platform numbers"></section>
+      <p id="cards-empty" class="empty" hidden>The server did not send any numbers to show yet.</p>
+
+      <h2 style="font-size:16px;margin:22px 0 10px;">Estates</h2>
+      <table class="table">
+        <thead><tr><th>Estate</th><th>Estate code</th><th>Status</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <p id="empty" class="empty" hidden>No estates yet. Click Create an estate to add the first one.</p>
+      <p style="margin-top:12px;"><a href="estates.html" style="color:var(--purple);font-weight:700;text-decoration:none;">See all estates &rarr;</a></p>
+      <p id="toast" class="toast" role="status" aria-live="polite"></p>
+    </main>
+  </div>
+
+  <script>
+    const statusEl = document.getElementById("status");
+    const toast = document.getElementById("toast");
+    let toastTimer;
+    function setStatus(text, isError) {
+      statusEl.textContent = text;
+      statusEl.className = "status-line" + (isError ? " error" : "");
+    }
+    function showToast(message) {
+      toast.textContent = message;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { toast.textContent = ""; }, 6000);
+    }
+    function addCell(tr, text, bold, mono) {
+      const td = document.createElement("td");
+      td.textContent = text === undefined || text === null || text === "" ? "-" : text;
+      if (bold) td.style.fontWeight = "700";
+      if (mono) td.className = "mono";
+      tr.appendChild(td);
+      return td;
+    }
+    function addBadgeCell(tr, status) {
+      const info = EGData.statusInfo(status);
+      const td = document.createElement("td");
+      const badge = document.createElement("span");
+      badge.className = "badge " + info[1];
+      badge.textContent = info[0];
+      td.appendChild(badge);
+      tr.appendChild(td);
+    }
+    EGAuth.wakeServer();
+    EGAuth.setSlowHandler(() => setStatus("The server is waking up. This can take up to a minute, please wait...", false));
+
+    function humanize(key) {
+      const words = key.replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/[_-]+/g, " ").toLowerCase();
+      return words.charAt(0).toUpperCase() + words.slice(1);
+    }
+
+    function renderCards(flat) {
+      const box = document.getElementById("cards");
+      box.innerHTML = "";
+      const entries = Object.keys(flat)
+        .filter(k => {
+          const v = flat[k];
+          const isNumber = typeof v === "number" || (typeof v === "string" && v.trim() !== "" && !isNaN(v));
+          return isNumber && !/(^|_)id$/i.test(k);
+        })
+        .slice(0, 6);
+
+      entries.forEach(k => {
+        const card = document.createElement("div");
+        card.className = "stat" + (/suspend|inactive|refus|reject/i.test(k) ? " red" : /active|inside/i.test(k) ? " green" : "");
+        const label = document.createElement("span");
+        label.textContent = humanize(k);
+        const value = document.createElement("strong");
+        value.textContent = flat[k];
+        card.appendChild(label);
+        card.appendChild(value);
+        box.appendChild(card);
+      });
+      document.getElementById("cards-empty").hidden = entries.length > 0;
+    }
+
+    function renderEstates(list) {
+      const rows = document.getElementById("rows");
+      rows.innerHTML = "";
+      list.slice(0, 5).forEach(e => {
+        const tr = document.createElement("tr");
+        addCell(tr, e.name, true);
+        addCell(tr, e.code, false, true);
+        addBadgeCell(tr, e.status);
+        rows.appendChild(tr);
+      });
+      document.getElementById("empty").hidden = list.length > 0;
+    }
+
+    async function load() {
+      setStatus("Loading...", false);
+      const results = await Promise.allSettled([EGData.superAdmin.dashboard(), EGData.superAdmin.estates()]);
+      if (results[0].status === "fulfilled") renderCards(results[0].value);
+      if (results[1].status === "fulfilled") renderEstates(results[1].value);
+      const failed = results.find(r => r.status === "rejected");
+      setStatus(failed ? failed.reason.message : "", !!failed);
+    }
+    load();
+  </script>
+</body>
+</html>

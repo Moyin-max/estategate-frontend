@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EstateGate - My passes</title>
+  <link rel="stylesheet" href="../../css/style.css">
+  <script src="../../js/config.js"></script>
+  <script src="../../js/services/auth-api.js"></script>
+  <script src="../../js/services/data.js"></script>
+  <script src="../../js/services/role-guard.js"></script>
+  <style>
+    [hidden] { display: none !important; }
+    .status-line { font-size: 13px; color: var(--muted); min-height: 18px; margin-bottom: 10px; }
+    .status-line.error { color: var(--red); }
+    .toast { min-height: 20px; margin-top: 12px; font-size: 13px; font-weight: 600; color: var(--green); }
+    .empty { text-align: center; padding: 28px; color: var(--muted); background: var(--white); border: 1px solid var(--border); border-radius: 10px; margin-top: 12px; font-size: 13px; }
+    .table tbody tr.click { cursor: pointer; }
+    .table tbody tr.click:hover { background: var(--lavender); }
+    .table td a { color: var(--purple); font-weight: 700; text-decoration: none; }
+    .search-gap { margin: 16px 0; }
+    .note { font-size: 12px; color: var(--muted); margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <a href="dashboard.html" class="brand" style="text-decoration:none;color:inherit;"><span class="brand-logo">E</span> EstateGate</a>
+      <nav class="nav">
+        <a href="dashboard.html">Home</a>
+        <a href="create-pass.html">New visitor pass</a>
+        <a href="my-passes.html" class="active">My passes</a>
+        <a href="approve-visitor.html">Walk-in requests <span id="walkin-badge" class="badge badge-purple" hidden>0</span></a>
+      </nav>
+      <a href="residenceprofile.html" class="user-box" style="text-decoration:none;color:inherit;"><strong>Resident</strong><br>My profile</a>
+    </aside>
+
+    <main class="main">
+      <div class="page-head">
+        <div>
+          <h1>My passes</h1>
+          <p>Passes you made for your visitors.</p>
+        </div>
+        <a href="create-pass.html" class="btn">New visitor pass</a>
+      </div>
+
+      <p id="status" class="status-line" role="status" aria-live="polite"></p>
+
+      <section class="stats" aria-label="Pass totals">
+        <div class="stat green"><span>Active</span><strong id="s-active" style="color:var(--green);">-</strong></div>
+        <div class="stat"><span>Inside now</span><strong id="s-inside">-</strong></div>
+        <div class="stat red"><span>Ended</span><strong id="s-ended" style="color:var(--red);">-</strong></div>
+      </section>
+
+      <input id="search" class="input search search-gap" type="search" placeholder="Search visitor name or code" autocomplete="off">
+
+      <table class="table">
+        <thead><tr><th>Visitor</th><th>Purpose</th><th>Code</th><th>Valid until</th><th>Status</th><th></th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+
+      <div id="empty" class="empty" hidden>
+        <span id="empty-text">You have not made any passes yet.</span><br>
+        <a id="empty-btn" href="create-pass.html" class="btn" style="margin-top:12px;">Make your first pass</a>
+      </div>
+      <p class="note">Click a pass to see its QR code and share it.</p>
+      <p id="toast" class="toast" role="status" aria-live="polite"></p>
+    </main>
+  </div>
+
+  <script>
+    const statusEl = document.getElementById("status");
+    const toast = document.getElementById("toast");
+    let toastTimer;
+
+    function setStatus(text, isError) {
+      statusEl.textContent = text;
+      statusEl.className = "status-line" + (isError ? " error" : "");
+    }
+    function showToast(message) {
+      toast.textContent = message;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { toast.textContent = ""; }, 4000);
+    }
+    function addCell(tr, text, bold) {
+      const td = document.createElement("td");
+      td.textContent = text === undefined || text === null || text === "" ? "-" : text;
+      if (bold) td.style.fontWeight = "700";
+      tr.appendChild(td);
+      return td;
+    }
+    function addBadgeCell(tr, status) {
+      const info = EGData.statusInfo(status);
+      const td = document.createElement("td");
+      const badge = document.createElement("span");
+      badge.className = "badge " + info[1];
+      badge.textContent = info[0];
+      td.appendChild(badge);
+      tr.appendChild(td);
+    }
+    function setWalkinBadge(count) {
+      const badge = document.getElementById("walkin-badge");
+      if (!badge) return;
+      badge.textContent = count;
+      badge.hidden = !count;
+    }
+    EGAuth.setSlowHandler(() => setStatus("The server is waking up. This can take up to a minute, please wait...", false));
+
+    let passes = [];
+    const search = document.getElementById("search");
+    const rows = document.getElementById("rows");
+    const emptyBox = document.getElementById("empty");
+
+    function render() {
+      const q = search.value.trim().toLowerCase();
+      let active = 0, inside = 0, ended = 0;
+      passes.forEach(p => {
+        if (p.status === "ACTIVE") active++;
+        else if (p.status === "INSIDE" || p.status === "EXIT_REQUESTED") inside++;
+        else ended++;
+      });
+      document.getElementById("s-active").textContent = active;
+      document.getElementById("s-inside").textContent = inside;
+      document.getElementById("s-ended").textContent = ended;
+
+      const shown = passes.filter(p => (p.visitor + " " + p.purpose + " " + p.code).toLowerCase().includes(q));
+      rows.innerHTML = "";
+      shown.forEach(p => {
+        const url = "qr-pass.html?id=" + encodeURIComponent(p.id);
+        const tr = document.createElement("tr");
+        tr.className = "click";
+        addCell(tr, p.visitor, true);
+        addCell(tr, p.purpose);
+        addCell(tr, p.code);
+        addCell(tr, EGData.formatWhen(p.validTo));
+        addBadgeCell(tr, p.status);
+        const viewCell = document.createElement("td");
+        const link = document.createElement("a");
+        link.href = url;
+        link.textContent = "View";
+        viewCell.appendChild(link);
+        tr.appendChild(viewCell);
+        tr.addEventListener("click", () => { window.location.href = url; });
+        rows.appendChild(tr);
+      });
+
+      const textEl = document.getElementById("empty-text");
+      const btn = document.getElementById("empty-btn");
+      if (passes.length === 0) {
+        textEl.textContent = "You have not made any passes yet.";
+        btn.hidden = false;
+        emptyBox.hidden = false;
+      } else if (shown.length === 0) {
+        textEl.textContent = "No pass matches your search.";
+        btn.hidden = true;
+        emptyBox.hidden = false;
+      } else {
+        emptyBox.hidden = true;
+      }
+    }
+
+    async function load() {
+      setStatus("Loading...", false);
+      try {
+        passes = await EGData.resident.passes();
+        setStatus("", false);
+        render();
+      } catch (error) {
+        setStatus(error.message, true);
+      }
+    }
+
+    search.addEventListener("input", render);
+    load();
+  </script>
+</body>
+</html>

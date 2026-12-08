@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="../../css/style.css">
   <script src="../../js/config.js"></script>
   <script src="../../js/services/auth-api.js"></script>
+  <script src="../../js/services/role-guard.js"></script>
   <style>
     /* Styles used only on this page */
     [hidden] { display: none !important; }
@@ -342,8 +343,8 @@
 
     const ENDPOINTS = {
       houses: { url: "/api/admin/houses", keys: ["houses"] },
-      residents: { url: "/api/admin/users?role=RESIDENT", keys: ["users", "residents"] },
-      guards: { url: "/api/admin/users?role=GUARD", keys: ["users", "guards"] }
+      residents: { url: "/api/admin/residents", keys: ["residents", "users"] },
+      guards: { url: "/api/admin/guards", keys: ["guards", "users"] }
     };
 
     async function loadTab(tab) {

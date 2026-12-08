@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/adminprofile.css">
+  <title>My Profile</title>
+  <script src="../../js/config.js"></script>
+  <script src="../../js/services/auth-api.js"></script>
+  <script src="../../js/services/role-guard.js"></script>
+</head>
+
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-mark">E</span>
+        <span class="brand-name">EstateGate</span>
+      </div>
+
+      <nav class="nav" aria-label="Main">
+        <a href="./home.html" class="nav-link">Overview</a>
+        <a href="./estates.html" class="nav-link">Estates</a>
+      </nav>
+
+      <a href="./profile.html" class="account" aria-current="page">
+        <strong id="nav-name">Account</strong>
+        <span>My profile</span>
+      </a>
+    </aside>
+
+    <main class="main">
+      <h1>My profile</h1>
+      <p class="sub">Your details and how we reach you.</p>
+
+      <div class="columns">
+        <form class="form" id="profile-form" action="#" method="post" novalidate>
+          <div class="identity">
+            <span class="avatar" id="avatar" aria-hidden="true">?</span>
+            <div>
+              <div class="name" id="id-name">-</div>
+              <span class="tag" id="id-tag">-</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="full-name">Full name</label>
+            <input id="full-name" type="text" value="">
+          </div>
+
+          <div class="field">
+            <label for="phone">Phone number</label>
+            <input id="phone" type="tel" value="" inputmode="tel">
+          </div>
+
+          <div class="field">
+            <label for="email">Email address</label>
+            <input id="email" type="email" value="" aria-describedby="email-help">
+            <p id="email-help" class="help">We email you a link if you forget your password.</p>
+          </div>
+
+          <button class="btn-primary" id="save-btn" type="submit">Save changes</button>
+          <p id="profile-message" class="help" role="status" aria-live="polite"></p>
+        </form>
+
+        <div class="side">
+          <section class="card">
+            <h2>Password</h2>
+            <button class="btn-soft" id="change-password" type="button">Change password</button>
+            <button class="btn-soft" id="logout-btn" type="button" style="display:block;width:100%;margin-top:10px;">Log out</button>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const ROLE_LABEL = { ADMIN: "Estate admin", SUPER_ADMIN: "Super admin" };
+    const message = document.getElementById("profile-message");
+    let messageTimer;
+
+    function say(text, isError) {
+      message.textContent = text;
+      message.style.color = isError ? "#C0281D" : "";
+      clearTimeout(messageTimer);
+      messageTimer = setTimeout(() => { message.textContent = ""; }, 6000);
+    }
+
+    EGAuth.setSlowHandler(() => say("The server is waking up. Please wait...", false));
+
+    function initialsOf(name) {
+      return name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join("") || "A";
+    }
+
+    // Fill the page with the person who is logged in
+    function show(user) {
+      const name = user.fullName || "Account";
+      const estate = EGAuth.getEstate();
+      const label = ROLE_LABEL[String(user.role || "").toUpperCase()] || "Account";
+      document.getElementById("nav-name").textContent = name;
+      document.getElementById("id-name").textContent = name;
+      document.getElementById("avatar").textContent = initialsOf(name);
+      document.getElementById("full-name").value = name;
+      document.getElementById("phone").value = user.phoneNumber || "";
+      document.getElementById("email").value = user.email || "";
+      document.getElementById("id-tag").textContent =
+        label + (estate && estate.name && user.role === "ADMIN" ? ", " + estate.name : "");
+    }
+
+    const user = EGAuth.getUser();
+    if (user) show(user);
+
+    // ----- Save changes -----
+    document.getElementById("profile-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const fullName = document.getElementById("full-name").value.trim();
+      const phoneNumber = document.getElementById("phone").value.trim();
+      const email = document.getElementById("email").value.trim().toLowerCase();
+
+      if (fullName.length < 2) { say("Please enter your full name.", true); return; }
+      if (phoneNumber.replace(/\D/g, "").length < 10) { say("Please enter a valid phone number.", true); return; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { say("Please enter a valid email address.", true); return; }
+
+      const button = document.getElementById("save-btn");
+      button.disabled = true;
+      button.textContent = "Saving...";
+      try {
+        await EGAuth.updateProfile({ fullName: fullName, phoneNumber: phoneNumber, email: email });
+        show(EGAuth.getUser() || { fullName: fullName, phoneNumber: phoneNumber, email: email });
+        say("Your profile has been saved.", false);
+      } catch (error) {
+        say(error.message, true);
+      }
+      button.disabled = false;
+      button.textContent = "Save changes";
+    });
+
+    // ----- Change password -----
+    document.getElementById("change-password").addEventListener("click", () => {
+      window.location.href = "../auth/change-password.html";
+    });
+
+    // ----- Log out -----
+    document.getElementById("logout-btn").addEventListener("click", () => {
+      EGAuth.logout();
+      window.location.href = "../auth/login.html";
+    });
+  </script>
+</body>
+
+</html>

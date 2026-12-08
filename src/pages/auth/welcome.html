@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EstateGate - Welcome</title>
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/login.css">
+  <style>
+    [hidden] { display: none !important; }
+    .login-content { max-width: 440px; }
+    .avatar { width: 64px; height: 64px; border-radius: 50%; background: #6633d6; color: #ffffff; display: grid; place-items: center; font-size: 24px; font-weight: bold; margin-bottom: 18px; }
+    .greeting { font-size: 14px; color: #777777; margin-bottom: 4px; }
+    .login-content h2 { margin-bottom: 8px; }
+    .subtitle { margin-bottom: 20px; }
+    .tips-title { font-size: 13px; font-weight: bold; color: #333333; margin-bottom: 8px; }
+    .tips { list-style: none; padding: 0; margin: 0 0 24px; display: flex; flex-direction: column; gap: 8px; }
+    .tips li { background: #f3f1fc; border-radius: 8px; padding: 10px 14px; font-size: 13px; color: #444444; line-height: 1.5; }
+    .notice { background: #fff4e5; border: 1px solid #f5d9a8; border-radius: 8px; padding: 14px; margin-bottom: 18px; font-size: 13px; color: #7a4b00; line-height: 1.5; }
+    .notice strong { display: block; margin-bottom: 4px; }
+    .notice-buttons { display: flex; gap: 10px; margin-top: 12px; }
+    .notice-buttons button { flex: 1; height: 40px; border-radius: 5px; font-size: 13px; font-weight: bold; cursor: pointer; border: 1px solid #6633d6; }
+    .btn-fill { background: #6633d6; color: #ffffff; }
+    .btn-line { background: #ffffff; color: #6633d6; }
+    .countdown { text-align: center; font-size: 12px; color: #888888; margin-top: 12px; min-height: 16px; }
+  </style>
+  <script src="../../js/config.js"></script>
+  <script src="../../js/services/auth-api.js"></script>
+</head>
+<body>
+  <main class="login-container">
+
+    <section class="left-section">
+      <div class="brand">
+        <div class="logo">E</div>
+        <span>EstateGate</span>
+      </div>
+      <div class="left-content">
+        <h1>Know who comes<br>and goes.</h1>
+        <p>Visitor passes, gate checks and walk-in approvals, all in one place.</p>
+      </div>
+    </section>
+
+    <section class="right-section">
+      <div class="login-content">
+        <div class="avatar" id="avatar">E</div>
+        <p class="greeting" id="greeting">Welcome</p>
+        <h2 id="welcome-name">Welcome to EstateGate</h2>
+        <p class="subtitle" id="welcome-sub"></p>
+
+        <!-- Shown when the admin gave this person a temporary password -->
+        <div id="reset-notice" class="notice" hidden>
+          <strong>Please choose your own password</strong>
+          You are using a temporary password. Please choose your own before you carry on.
+          <div class="notice-buttons">
+            <button type="button" id="change-now" class="btn-fill">Change password</button>
+            <button type="button" id="skip-change" class="btn-line">Not now</button>
+          </div>
+        </div>
+
+        <p class="tips-title">What you can do here</p>
+        <ul class="tips" id="tips"></ul>
+
+        <button type="button" id="continue-btn" class="login-button">Continue to my dashboard</button>
+        
+        <a href="./login.html" class="forgot-password" id="not-me">Not you? Log out</a>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const TIPS = {
+      RESIDENT: [
+        "Make a pass for a visitor in New visitor pass, then share the code or QR on WhatsApp.",
+        "Say yes or no to people who arrive without a pass in Walk-in requests.",
+        "See which passes are active, used or expired in My passes."
+      ],
+      GUARD: [
+        "Scan a visitor's QR code, or type their 6-digit code, to check it.",
+        "Log each visitor in when they arrive and out when they leave.",
+        "Ask the resident when someone arrives without a pass."
+      ],
+      ADMIN: [
+        "Add houses, residents and security guards in Estate setup.",
+        "See who is inside the estate right now in Visitors inside.",
+        "Look up past visits and export reports from Home and Visit history."
+      ]
+    };
+    TIPS.SUPER_ADMIN = [
+      "Create a new estate and get its secret estate code.",
+      "Give the code to the estate admin so they can sign up.",
+      "Suspend or reactivate an estate, and watch platform numbers on the Overview."
+    ];
+
+    const ROLE_LABEL = {
+      RESIDENT: "Resident",
+      GUARD: "Security guard",
+      ADMIN: "Estate admin",
+      SUPER_ADMIN: "Super admin"
+    };
+
+    const user = EGAuth.getUser();
+    const token = EGAuth.getToken();
+
+    if (!token || !user) {
+      window.location.replace("./login.html");
+    } else {
+      const role = String(user.role || "").toUpperCase();
+      const estate = EGAuth.getEstate();
+      const destination = EGAuth.pageForRole(role);
+      const fullName = user.fullName || "there";
+      const firstName = fullName.split(/\s+/)[0];
+      const initials = fullName.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join("");
+
+      // Greeting by time of day
+      const hour = new Date().getHours();
+      document.getElementById("greeting").textContent =
+        hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
+
+      document.getElementById("avatar").textContent = initials || "E";
+      document.getElementById("welcome-name").textContent = "Welcome, " + firstName + "!";
+
+      const details = [ROLE_LABEL[role] || "Member"];
+      if (estate && estate.name) details.push(estate.name);
+      if (role === "RESIDENT" && user.houseNumber) details.push(user.houseNumber);
+      if (role === "GUARD" && user.assignedGate) details.push(user.assignedGate);
+      document.getElementById("welcome-sub").textContent = details.join(" \u00B7 ");
+
+      const tipsList = document.getElementById("tips");
+      (TIPS[role] || []).forEach(text => {
+        const li = document.createElement("li");
+        li.textContent = text;
+        tipsList.appendChild(li);
+      });
+
+      const continueBtn = document.getElementById("continue-btn");
+
+      function go() {
+        window.location.href = destination;
+      }
+      continueBtn.addEventListener("click", go);
+
+      document.getElementById("not-me").addEventListener("click", () => EGAuth.logout());
+
+      if (EGAuth.mustResetPassword()) {
+        // Do not hurry them past the password notice
+        document.getElementById("reset-notice").hidden = false;
+        document.getElementById("change-now").addEventListener("click", () => {
+          window.location.href = "./change-password.html";
+        });
+        document.getElementById("skip-change").addEventListener("click", go);
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EstateGate - Estates</title>
+  <link rel="stylesheet" href="../../css/style.css">
+  <script src="../../js/config.js"></script>
+  <script src="../../js/services/auth-api.js"></script>
+  <script src="../../js/services/data.js"></script>
+  <script src="../../js/services/role-guard.js"></script>
+  <style>
+    [hidden] { display: none !important; }
+    .status-line { font-size: 13px; color: var(--muted); min-height: 18px; margin-bottom: 10px; }
+    .status-line.error { color: var(--red); }
+    .toast { min-height: 20px; margin-top: 12px; font-size: 13px; font-weight: 600; color: var(--green); }
+    .empty { text-align: center; padding: 28px; color: var(--muted); background: var(--white); border: 1px solid var(--border); border-radius: 10px; margin-top: 12px; font-size: 13px; }
+    .mono { font-family: Consolas, "Courier New", monospace; font-weight: 700; letter-spacing: 1px; }
+    .search-gap { margin: 16px 0; }
+    .note { font-size: 12px; color: var(--muted); margin-top: 12px; }
+    .btn-sm { padding: 7px 12px; font-size: 12px; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .banner { background: var(--green-light); color: var(--green); border: 1px solid var(--green-badge); border-radius: 10px; padding: 14px 16px; font-size: 14px; margin-bottom: 14px; }
+    dialog { border: 0; border-radius: 12px; padding: 24px; width: 440px; max-width: 92vw; font-family: var(--font); }
+    dialog::backdrop { background: rgba(0, 0, 0, 0.4); }
+    dialog h2 { font-size: 20px; margin-bottom: 4px; }
+    dialog .sub { color: var(--muted); font-size: 13px; margin-bottom: 16px; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 6px; }
+    .dialog-actions { display: flex; gap: 10px; margin-top: 16px; }
+    .dialog-actions .btn { flex: 1; }
+    .form-error { color: var(--red); font-size: 12px; min-height: 16px; }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <a href="home.html" class="brand" style="text-decoration:none;color:inherit;"><span class="brand-logo">E</span> EstateGate</a>
+      <nav class="nav">
+        <a href="home.html">Overview</a>
+        <a href="estates.html" class="active">Estates</a>
+      </nav>
+      <a href="profile.html" class="user-box" style="text-decoration:none;color:inherit;"><strong>Super admin</strong><br>My profile</a>
+    </aside>
+
+    <main class="main">
+      <div class="page-head">
+        <div>
+          <h1>Estates</h1>
+          <p>Create estates and give each estate admin their secret code.</p>
+        </div>
+        <button type="button" id="add-btn" class="btn">Create an estate</button>
+      </div>
+
+      <p id="status" class="status-line" role="status" aria-live="polite"></p>
+
+      <div id="new-code" class="banner" hidden>
+        <strong>Estate created.</strong>
+        <span id="new-code-text"></span>
+      </div>
+
+      <input id="search" class="input search search-gap" type="search" placeholder="Search estate name or code" autocomplete="off">
+
+      <table class="table">
+        <thead><tr><th>Estate</th><th>Estate code</th><th>Address</th><th>Status</th><th></th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <p id="empty" class="empty" hidden></p>
+      <p class="note">An estate admin needs this code to sign up. Keep codes private.</p>
+      <p id="toast" class="toast" role="status" aria-live="polite"></p>
+
+      <dialog id="add-dialog">
+        <form id="add-form" novalidate>
+          <h2>Create an estate</h2>
+          <p class="sub">We make a secret estate code for its admin.</p>
+          <div class="field">
+            <label for="e-name">Estate name</label>
+            <input id="e-name" class="input" type="text" placeholder="e.g. Palmview Gardens Estate" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="e-address">Address (optional)</label>
+            <input id="e-address" class="input" type="text" placeholder="e.g. Lekki, Lagos" autocomplete="off">
+          </div>
+          <p id="add-error" class="form-error" role="alert"></p>
+          <div class="dialog-actions">
+            <button type="button" id="add-cancel" class="btn btn-outline">Cancel</button>
+            <button type="submit" id="add-submit" class="btn">Create estate</button>
+          </div>
+        </form>
+      </dialog>
+    </main>
+  </div>
+
+  <script>
+    const statusEl = document.getElementById("status");
+    const toast = document.getElementById("toast");
+    let toastTimer;
+    function setStatus(text, isError) {
+      statusEl.textContent = text;
+      statusEl.className = "status-line" + (isError ? " error" : "");
+    }
+    function showToast(message) {
+      toast.textContent = message;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { toast.textContent = ""; }, 6000);
+    }
+    function addCell(tr, text, bold, mono) {
+      const td = document.createElement("td");
+      td.textContent = text === undefined || text === null || text === "" ? "-" : text;
+      if (bold) td.style.fontWeight = "700";
+      if (mono) td.className = "mono";
+      tr.appendChild(td);
+      return td;
+    }
+    function addBadgeCell(tr, status) {
+      const info = EGData.statusInfo(status);
+      const td = document.createElement("td");
+      const badge = document.createElement("span");
+      badge.className = "badge " + info[1];
+      badge.textContent = info[0];
+      td.appendChild(badge);
+      tr.appendChild(td);
+    }
+    EGAuth.wakeServer();
+    EGAuth.setSlowHandler(() => setStatus("The server is waking up. This can take up to a minute, please wait...", false));
+
+    let estates = [];
+    const rows = document.getElementById("rows");
+    const search = document.getElementById("search");
+    const emptyBox = document.getElementById("empty");
+    const dialog = document.getElementById("add-dialog");
+    const addForm = document.getElementById("add-form");
+    const addError = document.getElementById("add-error");
+    const addSubmit = document.getElementById("add-submit");
+
+    function render() {
+      const q = search.value.trim().toLowerCase();
+      const shown = estates.filter(e => (e.name + " " + e.code + " " + e.address).toLowerCase().includes(q));
+      rows.innerHTML = "";
+
+      shown.forEach(e => {
+        const tr = document.createElement("tr");
+        addCell(tr, e.name, true);
+
+        const codeCell = document.createElement("td");
+        const code = document.createElement("span");
+        code.className = "mono";
+        code.textContent = e.code || "-";
+        codeCell.appendChild(code);
+        if (e.code) {
+          const copy = document.createElement("button");
+          copy.type = "button";
+          copy.className = "btn btn-light btn-sm";
+          copy.style.marginLeft = "10px";
+          copy.textContent = "Copy";
+          copy.addEventListener("click", async () => {
+            try { await navigator.clipboard.writeText(e.code); showToast("Copied " + e.code + "."); }
+            catch (error) { showToast("The code is " + e.code + "."); }
+          });
+          codeCell.appendChild(copy);
+        }
+        tr.appendChild(codeCell);
+
+        addCell(tr, e.address);
+        addBadgeCell(tr, e.status);
+
+        const actionCell = document.createElement("td");
+        actionCell.style.textAlign = "right";
+        const suspended = e.status === "SUSPENDED" || e.status === "INACTIVE";
+        const toggle = document.createElement("button");
+        toggle.type = "button";
+        toggle.className = "btn btn-sm " + (suspended ? "" : "btn-outline");
+        toggle.textContent = suspended ? "Activate" : "Suspend";
+        toggle.addEventListener("click", () => changeStatus(e, suspended ? "ACTIVE" : "SUSPENDED", toggle));
+        actionCell.appendChild(toggle);
+        tr.appendChild(actionCell);
+
+        rows.appendChild(tr);
+      });
+
+      if (estates.length === 0) {
+        emptyBox.textContent = "No estates yet. Click Create an estate to add the first one.";
+        emptyBox.hidden = false;
+      } else if (shown.length === 0) {
+        emptyBox.textContent = "No estate matches your search.";
+        emptyBox.hidden = false;
+      } else {
+        emptyBox.hidden = true;
+      }
+    }
+
+    async function load() {
+      setStatus("Loading...", false);
+      try {
+        estates = await EGData.superAdmin.estates();
+        setStatus("", false);
+        render();
+      } catch (error) {
+        setStatus(error.message, true);
+      }
+    }
+
+    async function changeStatus(estate, next, button) {
+      const verb = next === "SUSPENDED" ? "Suspend" : "Activate";
+      if (!window.confirm(verb + " " + estate.name + "?")) return;
+      button.disabled = true;
+      try {
+        await EGData.superAdmin.setEstateStatus(estate.id, next);
+        showToast(estate.name + (next === "SUSPENDED" ? " suspended." : " activated."));
+        await load();
+      } catch (error) {
+        showToast(error.message);
+        button.disabled = false;
+      }
+    }
+
+    document.getElementById("add-btn").addEventListener("click", () => {
+      addForm.reset();
+      addError.textContent = "";
+      dialog.showModal();
+    });
+    document.getElementById("add-cancel").addEventListener("click", () => dialog.close());
+
+    addForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const name = document.getElementById("e-name").value.trim();
+      const address = document.getElementById("e-address").value.trim();
+      if (name.length < 2) { addError.textContent = "Please enter the estate name."; return; }
+
+      const body = { name: name };
+      if (address) body.address = address;
+
+      addSubmit.disabled = true;
+      addSubmit.textContent = "Creating...";
+      addError.textContent = "";
+      try {
+        const created = await EGData.superAdmin.createEstate(body);
+        dialog.close();
+        const banner = document.getElementById("new-code");
+        document.getElementById("new-code-text").textContent = created.code
+          ? " Give this code to the estate admin: " + created.code
+          : " Find its code in the list below.";
+        banner.hidden = false;
+        await load();
+      } catch (error) {
+        addError.textContent = error.message;
+      }
+      addSubmit.disabled = false;
+      addSubmit.textContent = "Create estate";
+    });
+
+    search.addEventListener("input", render);
+    load();
+    if (new URLSearchParams(window.location.search).get("add") === "1") dialog.showModal();
+  </script>
+</body>
+</html>

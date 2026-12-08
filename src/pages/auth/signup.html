@@ -11,15 +11,12 @@
     .login-container { min-height: 720px; }
     .login-content h2 { margin-bottom: 8px; }
     .subtitle { margin-bottom: 18px; }
-    .input-group select { width: 100%; height: 52px; border: 1px solid #dddddd; border-radius: 6px; padding: 0 15px; font-size: 15px; color: #333333; background: #ffffff; outline: none; }
-    .input-group select:focus { border-color: #6633d6; }
     .field-error { color: #C0281D; font-size: 12px; margin-top: 4px; min-height: 14px; }
     .form-message { font-size: 13px; margin-top: 10px; min-height: 18px; text-align: center; }
     .role-toggle { display: flex; gap: 8px; margin-bottom: 18px; }
     .role-toggle label { flex: 1; text-align: center; padding: 10px 8px; border: 1px solid #dddddd; border-radius: 6px; font-size: 13px; color: #777777; cursor: pointer; }
     .role-toggle input { display: none; }
-    .role-toggle input:checked + span { color: #6633d6; font-weight: bold; }
-    .role-toggle label.on { border-color: #6633d6; background: #f3f1fc; }
+    .role-toggle label.on { border-color: #6633d6; background: #f3f1fc; color: #6633d6; font-weight: bold; }
     .login-button:disabled { opacity: 0.7; cursor: not-allowed; }
   </style>
   <script src="../../js/config.js"></script>
@@ -45,8 +42,8 @@
         <p class="subtitle">Guards get their username from the estate admin, so they do not sign up here.</p>
 
         <div class="role-toggle" role="radiogroup" aria-label="I am a">
-          <label id="label-resident" class="on"><input type="radio" name="role" value="resident" checked><span>I am a resident</span></label>
-          <label id="label-admin"><input type="radio" name="role" value="admin"><span>I am an estate admin</span></label>
+          <label id="label-resident" class="on"><input type="radio" name="role" value="resident" checked>I am a resident</label>
+          <label id="label-admin"><input type="radio" name="role" value="admin">I am an estate admin</label>
         </div>
 
         <form id="signup-form" class="login-form" novalidate>
@@ -62,29 +59,14 @@
             <input type="email" name="email" placeholder="Email address" autocomplete="email">
             <div class="field-error" data-for="email"></div>
           </div>
-
-          <!-- Residents only -->
-          <div id="resident-fields" class="login-form">
-            <div class="input-group">
-              <select name="estateName" id="estate-select" aria-label="Your estate">
-                <option value="">Loading estates...</option>
-              </select>
-              <div class="field-error" data-for="estateName"></div>
-            </div>
-            <div class="input-group">
-              <input type="text" name="houseNumber" placeholder="House number, e.g. House 14" autocomplete="off">
-              <div class="field-error" data-for="houseNumber"></div>
-            </div>
+          <div class="input-group">
+            <input type="text" name="estateCode" placeholder="Estate code, e.g. EST-BB9BC2" autocomplete="off">
+            <div class="field-error" data-for="estateCode"></div>
           </div>
-
-          <!-- Estate admins only -->
-          <div id="admin-fields" class="login-form" hidden>
-            <div class="input-group">
-              <input type="text" name="estateCode" placeholder="Estate code, e.g. EST-9A3F1C" autocomplete="off">
-              <div class="field-error" data-for="estateCode"></div>
-            </div>
+          <div id="house-field" class="input-group">
+            <input type="text" name="houseNumber" placeholder="House number, e.g. House 14" autocomplete="off">
+            <div class="field-error" data-for="houseNumber"></div>
           </div>
-
           <div class="input-group">
             <input type="password" name="password" placeholder="Password (at least 8 characters)" autocomplete="new-password">
             <div class="field-error" data-for="password"></div>
@@ -102,8 +84,8 @@
         <a href="./login.html" class="forgot-password">Already have an account? Log in</a>
 
         <p class="footer-text">
-          We use your email to send you a link if you ever forget your password.
-          Your house number must already be added by your estate admin.
+          Ask your estate admin for the estate code. Residents need a house number the admin has already added.
+          We use your email to send a link if you forget your password.
         </p>
       </div>
     </section>
@@ -114,15 +96,13 @@
     const form = document.getElementById("signup-form");
     const button = document.getElementById("signup-button");
     const message = document.getElementById("form-message");
+    const houseField = document.getElementById("house-field");
+
     EGAuth.wakeServer();
     EGAuth.setSlowHandler(() => {
       message.style.color = "#555555";
       message.textContent = "The server is waking up. This can take up to a minute, please wait...";
     });
-    const estateSelect = document.getElementById("estate-select");
-    const residentFields = document.getElementById("resident-fields");
-    const adminFields = document.getElementById("admin-fields");
-    const roleInputs = document.querySelectorAll('input[name="role"]');
 
     function currentRole() {
       return document.querySelector('input[name="role"]:checked').value;
@@ -135,56 +115,22 @@
 
     function updateRole() {
       const role = currentRole();
-      residentFields.hidden = role !== "resident";
-      adminFields.hidden = role !== "admin";
+      houseField.hidden = role !== "resident";
       document.getElementById("label-resident").className = role === "resident" ? "on" : "";
       document.getElementById("label-admin").className = role === "admin" ? "on" : "";
       message.textContent = "";
     }
-    roleInputs.forEach(r => r.addEventListener("change", updateRole));
-
-    // Fill the estate list from the backend
-    async function loadEstates() {
-      try {
-        const data = await EGAuth.getEstates();
-        const estates = (data && data.estates) || [];
-        estateSelect.innerHTML = "";
-        const first = document.createElement("option");
-        first.value = "";
-        first.textContent = estates.length ? "Select your estate" : "No estates available yet";
-        estateSelect.appendChild(first);
-        estates.forEach(name => {
-          const option = document.createElement("option");
-          option.value = name;
-          option.textContent = name;
-          estateSelect.appendChild(option);
-        });
-        message.textContent = "";
-      } catch (error) {
-        estateSelect.innerHTML = "";
-        const failed = document.createElement("option");
-        failed.value = "";
-        failed.textContent = "Could not load estates";
-        estateSelect.appendChild(failed);
-        message.textContent = "";
-        setError("estateName", error.message);
-      }
-    }
+    document.querySelectorAll('input[name="role"]').forEach(r => r.addEventListener("change", updateRole));
 
     function validate(v, role) {
       let ok = true;
-      ["fullName", "phoneNumber", "email", "estateName", "houseNumber", "estateCode", "password", "confirmPassword"]
-        .forEach(n => setError(n, ""));
+      ["fullName", "phoneNumber", "email", "estateCode", "houseNumber", "password", "confirmPassword"].forEach(n => setError(n, ""));
 
       if (v.fullName.length < 2) { setError("fullName", "Please enter your full name."); ok = false; }
       if (v.phoneNumber.replace(/\D/g, "").length < 10) { setError("phoneNumber", "Please enter a valid phone number."); ok = false; }
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email)) { setError("email", "Please enter a valid email address."); ok = false; }
-      if (role === "resident") {
-        if (!v.estateName) { setError("estateName", "Please choose your estate."); ok = false; }
-        if (!v.houseNumber) { setError("houseNumber", "Please enter your house number."); ok = false; }
-      } else if (!v.estateCode) {
-        setError("estateCode", "Please enter your estate code."); ok = false;
-      }
+      if (!v.estateCode) { setError("estateCode", "Please enter your estate code."); ok = false; }
+      if (role === "resident" && !v.houseNumber) { setError("houseNumber", "Please enter your house number."); ok = false; }
       if (v.password.length < 8) { setError("password", "Use at least 8 characters."); ok = false; }
       if (v.confirmPassword !== v.password) { setError("confirmPassword", "The passwords do not match."); ok = false; }
       return ok;
@@ -199,9 +145,8 @@
         fullName: form.elements["fullName"].value.trim(),
         phoneNumber: form.elements["phoneNumber"].value.trim(),
         email: form.elements["email"].value.trim().toLowerCase(),
-        estateName: form.elements["estateName"].value,
+        estateCode: form.elements["estateCode"].value.trim().toUpperCase(),
         houseNumber: form.elements["houseNumber"].value.trim(),
-        estateCode: form.elements["estateCode"].value.trim(),
         password: form.elements["password"].value,
         confirmPassword: form.elements["confirmPassword"].value
       };
@@ -229,7 +174,6 @@
     });
 
     updateRole();
-    loadEstates();
   </script>
 </body>
 </html>

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EstateGate - Visitors inside</title>
+  <link rel="stylesheet" href="../../css/style.css">
+  <script src="../../js/config.js"></script>
+  <script src="../../js/services/auth-api.js"></script>
+  <script src="../../js/services/data.js"></script>
+  <script src="../../js/services/role-guard.js"></script>
+  <style>
+    /* Styles used only on this page */
+    .inside-stat { min-width: 120px; }
+    .search-gap { margin-bottom: 16px; }
+    .btn-sm { padding: 7px 12px; font-size: 12px; }
+    .table td .badge { margin-left: 8px; }
+    .empty { text-align: center; padding: 28px; color: var(--muted); background: var(--white); border: 1px solid var(--border); border-radius: 10px; margin-top: 12px; }
+    .help-box { margin-top: 18px; }
+    .help-box strong { display: block; color: var(--ink); margin-bottom: 4px; }
+    .status-line { font-size: 13px; color: var(--muted); min-height: 18px; margin: 4px 0; }
+    .status-line.error { color: var(--red); }
+    .toast { min-height: 20px; margin-top: 14px; font-size: 13px; font-weight: 600; color: var(--green); }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-logo">E</span> EstateGate</div>
+      <nav class="nav">
+        <a href="home.html">Home</a>
+        <a href="visit-history.html">Visit history</a>
+        <a href="visitors-inside.html" class="active">Visitors inside <span id="nav-badge" class="badge badge-green">1</span></a>
+        <a href="blocked-visitors.html">Blocked visitors</a>
+        <a href="estate-settings.html">Estate setup</a>
+        <a href="activity-log.html">Activity log</a>
+        <a href="help-and-support.html">Help and support</a>
+      </nav>
+      <a href="adminprofile.html" class="user-box" style="text-decoration:none;color:inherit;"><strong>Estate admin</strong><br>My profile</a>
+    </aside>
+
+    <main class="main">
+      <div class="page-head">
+        <div>
+          <h1>Visitors inside</h1>
+          <p>People who are in the estate right now.</p>
+        </div>
+        <div class="stat green inside-stat">
+          <span>Inside now</span>
+          <strong id="inside-count">1</strong>
+        </div>
+      </div>
+
+      <input id="search" class="input search search-gap" type="text" placeholder="Search name or house" autocomplete="off">
+
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Visitor</th>
+            <th>House</th>
+            <th>Type</th>
+            <th>In since</th>
+            <th>Time inside</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+
+      <p id="status" class="status-line" role="status" aria-live="polite"></p>
+      <p id="empty" class="empty" hidden></p>
+      <p id="toast" class="toast" role="status" aria-live="polite"></p>
+
+      <div class="info help-box">
+        <strong>How visitors leave</strong>
+        The resident makes an exit pass for a visitor who is inside, and the guard signs them out. Anyone inside for more than 4 hours is flagged here.
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const rows = document.getElementById("rows");
+    const search = document.getElementById("search");
+    const emptyBox = document.getElementById("empty");
+    const statusEl = document.getElementById("status");
+    let visitors = [];
+
+    EGAuth.wakeServer();
+    EGAuth.setSlowHandler(() => setStatus("The server is waking up. This can take up to a minute, please wait...", false));
+
+    function setStatus(text, isError) {
+      statusEl.textContent = text;
+      statusEl.className = "status-line" + (isError ? " error" : "");
+    }
+
+    function addCell(tr, text, bold) {
+      const td = document.createElement("td");
+      td.textContent = text === undefined || text === null || text === "" ? "-" : text;
+      if (bold) td.style.fontWeight = "700";
+      tr.appendChild(td);
+      return td;
+    }
+
+    function minutesSince(iso) {
+      const t = new Date(iso).getTime();
+      return isNaN(t) ? null : Math.max(0, Math.round((Date.now() - t) / 60000));
+    }
+
+    function duration(m) {
+      const h = Math.floor(m / 60), r = m % 60;
+      if (h === 0) return r + " min";
+      return r === 0 ? h + " h" : h + " h " + r + " min";
+    }
+
+    function render() {
+      const q = search.value.trim().toLowerCase();
+      const shown = visitors.filter(v => (v.visitor + " " + v.house + " " + v.purpose).toLowerCase().includes(q));
+
+      rows.innerHTML = "";
+      shown.forEach(v => {
+        const mins = v.enteredAt ? minutesSince(v.enteredAt) : null;
+        const tr = document.createElement("tr");
+        addCell(tr, v.visitor, true);
+        addCell(tr, v.house);
+        addCell(tr, v.purpose);
+        addCell(tr, v.enteredAt ? EGData.formatWhen(v.enteredAt) : "-");
+        const timeCell = addCell(tr, mins === null ? "-" : duration(mins));
+        if (mins !== null && mins >= 240) {
+          const flag = document.createElement("span");
+          flag.className = "badge badge-red";
+          flag.textContent = "Over 4 hours";
+          timeCell.appendChild(flag);
+        }
+        rows.appendChild(tr);
+      });
+
+      document.getElementById("inside-count").textContent = visitors.length;
+      const navBadge = document.getElementById("nav-badge");
+      if (navBadge) { navBadge.textContent = visitors.length; navBadge.hidden = visitors.length === 0; }
+      if (visitors.length === 0) {
+        emptyBox.textContent = "No one is inside the estate right now.";
+        emptyBox.hidden = false;
+      } else if (shown.length === 0) {
+        emptyBox.textContent = "No visitor matches your search.";
+        emptyBox.hidden = false;
+      } else {
+        emptyBox.hidden = true;
+      }
+    }
+
+    async function load(quiet) {
+      if (!quiet) setStatus("Loading...", false);
+      try {
+        visitors = await EGData.admin.inside();
+        setStatus("", false);
+        render();
+      } catch (error) {
+        if (!quiet) setStatus(error.message, true);
+      }
+    }
+
+    search.addEventListener("input", render);
+    load(false);
+    setInterval(() => load(true), 20000);
+  
+  </script>
+</body>
+</html>

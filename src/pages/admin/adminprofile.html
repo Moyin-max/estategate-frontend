@@ -5,8 +5,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="stylesheet" href="../../css/style.css">
-  <link rel="stylesheet" href="../../css/residenceprofile.css">
-  <title>Residence Profile</title>
+  <link rel="stylesheet" href="../../css/adminprofile.css">
+  <title>My Profile</title>
+  <script src="../../js/config.js"></script>
+  <script src="../../js/services/auth-api.js"></script>
+  <script src="../../js/services/role-guard.js"></script>
 </head>
 
 <body>
@@ -17,18 +20,18 @@
         <span class="brand-name">EstateGate</span>
       </div>
 
-      <nav class="nav">
-        <a href="./home.html">Home</a>
-        <a href="./visit-history.html">Visit history</a>
-        <a href="../guard/visitors-inside.html">Visitors inside</a>
-        <a href="./blocked-visitors.html">Blocked visitors</a>
-        <a href="./estate-settings.html">Estate setup</a>
-        <a href="./activity-log.html">Activity log</a>
-        <a href="./help-and-support.html">Help and support</a>
+      <nav class="nav" aria-label="Main">
+        <a href="./home.html" class="nav-link">Home</a>
+        <a href="./visit-history.html" class="nav-link">Visit history</a>
+        <a href="./visitors-inside.html" class="nav-link">Visitors inside</a>
+        <a href="./blocked-visitors.html" class="nav-link">Blocked visitors</a>
+        <a href="./estate-settings.html" class="nav-link">Estate setup</a>
+        <a href="./activity-log.html" class="nav-link">Activity log</a>
+        <a href="./help-and-support.html" class="nav-link">Help and support</a>
       </nav>
 
-      <a href="#" class="account" aria-current="page">
-        <strong>Mrs. Eze</strong>
+      <a href="./adminprofile.html" class="account" aria-current="page">
+        <strong id="nav-name">Account</strong>
         <span>My profile</span>
       </a>
     </aside>
@@ -38,31 +41,33 @@
       <p class="sub">Your details and how we reach you.</p>
 
       <div class="columns">
-        <form class="form" action="#" method="post">
+        <form class="form" id="profile-form" action="#" method="post" novalidate>
           <div class="identity">
-            <span class="avatar" aria-hidden="true">ME</span>
+            <span class="avatar" id="avatar" aria-hidden="true">?</span>
             <div>
-              <div class="name">Mrs. Eze</div>
-              <span class="tag">Estate admin</span>
+              <div class="name" id="id-name">-</div>
+              <span class="tag" id="id-tag">-</span>
             </div>
           </div>
 
           <div class="field">
             <label for="full-name">Full name</label>
-            <input id="full-name" type="text" value="Mrs. Eze">
+            <input id="full-name" type="text" value="">
           </div>
 
           <div class="field">
             <label for="phone">Phone number</label>
-            <input id="phone" type="tel" value="Ends 6150" inputmode="tel">
+            <input id="phone" type="tel" value="" inputmode="tel">
           </div>
 
           <div class="field">
-            <label for="email">Email (optional)</label>
-            <input id="email" type="email" placeholder="Add an email" autocomplete="email">
+            <label for="email">Email address</label>
+            <input id="email" type="email" value="" aria-describedby="email-help">
+            <p id="email-help" class="help">We email you a link if you forget your password.</p>
           </div>
 
-          <button class="btn-primary" type="submit">Save changes</button>
+          <button class="btn-primary" id="save-btn" type="submit">Save changes</button>
+          <p id="profile-message" class="help" role="status" aria-live="polite"></p>
         </form>
 
         <div class="side">
@@ -72,21 +77,21 @@
               <li>
                 <span id="t1">Someone is refused at the gate</span>
                 <label class="switch">
-                  <input type="checkbox" role="switch" aria-labelledby="t1" checked>
+                  <input type="checkbox" id="pref-1" role="switch" aria-labelledby="t1" checked>
                   <span class="track"></span>
                 </label>
               </li>
               <li>
                 <span id="t2">A visitor is inside for over 4 hours</span>
                 <label class="switch">
-                  <input type="checkbox" role="switch" aria-labelledby="t2" checked>
+                  <input type="checkbox" id="pref-2" role="switch" aria-labelledby="t2" checked>
                   <span class="track"></span>
                 </label>
               </li>
               <li>
                 <span id="t3">Weekly summary by email</span>
                 <label class="switch">
-                  <input type="checkbox" role="switch" aria-labelledby="t3">
+                  <input type="checkbox" id="pref-3" role="switch" aria-labelledby="t3">
                   <span class="track"></span>
                 </label>
               </li>
@@ -95,13 +100,102 @@
 
           <section class="card">
             <h2>Password</h2>
-            <button class="btn-soft" type="button">Change password</button>
-            <a href="../guard/log-exit.html" class="link-action">Log out of all other devices</a>
+            <button class="btn-soft" id="change-password" type="button">Change password</button>
+            <button class="btn-soft" id="logout-btn" type="button" style="display:block;width:100%;margin-top:10px;">Log out</button>
           </section>
         </div>
       </div>
     </main>
   </div>
+
+  <script>
+    const ROLE_LABEL = { ADMIN: "Estate admin", SUPER_ADMIN: "Super admin" };
+    const message = document.getElementById("profile-message");
+    let messageTimer;
+
+    function say(text, isError) {
+      message.textContent = text;
+      message.style.color = isError ? "#C0281D" : "";
+      clearTimeout(messageTimer);
+      messageTimer = setTimeout(() => { message.textContent = ""; }, 6000);
+    }
+
+    EGAuth.setSlowHandler(() => say("The server is waking up. Please wait...", false));
+
+    function initialsOf(name) {
+      return name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join("") || "A";
+    }
+
+    // Fill the page with the person who is logged in
+    function show(user) {
+      const name = user.fullName || "Account";
+      const estate = EGAuth.getEstate();
+      const label = ROLE_LABEL[String(user.role || "").toUpperCase()] || "Account";
+      document.getElementById("nav-name").textContent = name;
+      document.getElementById("id-name").textContent = name;
+      document.getElementById("avatar").textContent = initialsOf(name);
+      document.getElementById("full-name").value = name;
+      document.getElementById("phone").value = user.phoneNumber || "";
+      document.getElementById("email").value = user.email || "";
+      document.getElementById("id-tag").textContent =
+        label + (estate && estate.name && user.role === "ADMIN" ? ", " + estate.name : "");
+    }
+
+    const user = EGAuth.getUser();
+    if (user) show(user);
+
+    // ----- Save changes -----
+    document.getElementById("profile-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const fullName = document.getElementById("full-name").value.trim();
+      const phoneNumber = document.getElementById("phone").value.trim();
+      const email = document.getElementById("email").value.trim().toLowerCase();
+
+      if (fullName.length < 2) { say("Please enter your full name.", true); return; }
+      if (phoneNumber.replace(/\D/g, "").length < 10) { say("Please enter a valid phone number.", true); return; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { say("Please enter a valid email address.", true); return; }
+
+      const button = document.getElementById("save-btn");
+      button.disabled = true;
+      button.textContent = "Saving...";
+      try {
+        await EGAuth.updateProfile({ fullName: fullName, phoneNumber: phoneNumber, email: email });
+        show(EGAuth.getUser() || { fullName: fullName, phoneNumber: phoneNumber, email: email });
+        say("Your profile has been saved.", false);
+      } catch (error) {
+        say(error.message, true);
+      }
+      button.disabled = false;
+      button.textContent = "Save changes";
+    });
+
+    // ----- Alerts (kept on this device only for now) -----
+    const prefIds = ["pref-1", "pref-2", "pref-3"];
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem("estategate_admin_prefs")) || {}; } catch (error) { saved = {}; }
+    prefIds.forEach(id => {
+      const box = document.getElementById(id);
+      if (!box) return;
+      if (id in saved) box.checked = saved[id];
+      box.addEventListener("change", () => {
+        const current = {};
+        prefIds.forEach(p => { current[p] = document.getElementById(p).checked; });
+        try { localStorage.setItem("estategate_admin_prefs", JSON.stringify(current)); } catch (error) { /* ignore */ }
+        say("Saved on this device.", false);
+      });
+    });
+
+    // ----- Change password -----
+    document.getElementById("change-password").addEventListener("click", () => {
+      window.location.href = "../auth/change-password.html";
+    });
+
+    // ----- Log out -----
+    document.getElementById("logout-btn").addEventListener("click", () => {
+      EGAuth.logout();
+      window.location.href = "../auth/login.html";
+    });
+  </script>
 </body>
 
 </html>

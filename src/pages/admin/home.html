@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="../../css/style.css">
   <link rel="stylesheet" href="../../css/home.css">
   <script src="../../js/config.js"></script>
+  <script src="../../js/services/role-guard.js"></script>
 </head>
 
 <body>
@@ -33,7 +34,7 @@
         </li>
 
         <li class="menu-item">
-          <a href="../guard/visitors-inside.html">
+          <a href="./visitors-inside.html">
             Visitors inside <span class="green-circle">1</span>
           </a>
         </li>
@@ -343,11 +344,20 @@
         const result = await response.json();
         console.log("Admin dashboard data:", result);
 
-        /*
-          The numbers below stay as sample values until we know the property names
-          in the backend response. Then connect them to:
-            #visits-today   #inside-now   #refused-today
-        */
+        // Show the real numbers when we can find them. Otherwise the sample numbers stay.
+        const flat = Object.assign({}, result, result.data || result.stats || result.summary || result.overview || {});
+        const number = (names) => {
+          for (const name of names) {
+            const v = flat[name];
+            if (typeof v === "number") return v;
+            if (typeof v === "string" && v.trim() !== "" && !isNaN(v)) return Number(v);
+          }
+          return null;
+        };
+        const fill = (id, value) => { if (value !== null) document.getElementById(id).textContent = value; };
+        fill("visits-today", number(["visitsToday", "totalVisitsToday", "todayVisits", "visitsTodayCount", "totalVisits"]));
+        fill("inside-now", number(["insideNow", "currentlyInside", "visitorsInside", "inside", "insideCount"]));
+        fill("refused-today", number(["refusedToday", "rejectedToday", "refused", "deniedToday"]));
 
       } catch (error) {
         console.error("Dashboard error:", error);

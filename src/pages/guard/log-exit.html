@@ -1,251 +1,206 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
-
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>EstateGate - Log exit</title>
   <link rel="stylesheet" href="../../css/style.css">
-  <script src="../../js/store.js"></script>
+  <script src="../../js/config.js"></script>
+  <script src="../../js/services/auth-api.js"></script>
+  <script src="../../js/services/data.js"></script>
+  <script src="../../js/services/role-guard.js"></script>
   <style>
     /* Styles used only on this page */
-    [hidden] {
-      display: none !important;
-    }
-
-    .exit-grid {
-      display: grid;
-      grid-template-columns: minmax(320px, 560px) minmax(260px, 340px);
-      gap: 32px;
-      align-items: start;
-    }
-
-    .section-title {
-      font-size: 16px;
-      margin: 0 0 10px;
-    }
-
-    .search-gap {
-      margin-bottom: 14px;
-    }
-
-    .cards {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .person {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      background: var(--white);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px 16px;
-    }
-
-    .person h3 {
-      font-size: 15px;
-    }
-
-    .person p {
-      color: var(--muted);
-      font-size: 12px;
-      margin-top: 3px;
-    }
-
-    .person .btn {
-      padding: 12px 22px;
-      font-size: 14px;
-    }
-
-    .recent {
-      background: var(--white);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px 16px;
-    }
-
-    .recent ul {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .recent li {
-      display: flex;
-      justify-content: space-between;
-      font-size: 13px;
-    }
-
-    .recent li span {
-      color: var(--muted);
-    }
-
-    .empty {
-      text-align: center;
-      padding: 24px;
-      color: var(--muted);
-      background: var(--white);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      font-size: 13px;
-    }
-
-    .toast {
-      min-height: 20px;
-      margin-top: 14px;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--green);
-    }
-
-    @media (max-width: 900px) {
-      .exit-grid {
-        grid-template-columns: 1fr;
-      }
-    }
+    [hidden] { display: none !important; }
+    .exit-grid { display: grid; grid-template-columns: minmax(320px, 560px) minmax(260px, 340px); gap: 32px; align-items: start; }
+    .section-title { font-size: 16px; margin: 0 0 10px; }
+    .search-gap { margin-bottom: 14px; }
+    .cards { display: flex; flex-direction: column; gap: 10px; }
+    .person { display: flex; justify-content: space-between; align-items: center; gap: 12px; background: var(--white); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+    .person h3 { font-size: 15px; }
+    .person p { color: var(--muted); font-size: 12px; margin-top: 3px; }
+    .person .btn { padding: 12px 22px; font-size: 14px; }
+    .recent { background: var(--white); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+    .recent ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .recent li { display: flex; justify-content: space-between; font-size: 13px; }
+    .recent li span { color: var(--muted); }
+    .empty { text-align: center; padding: 24px; color: var(--muted); background: var(--white); border: 1px solid var(--border); border-radius: 10px; font-size: 13px; }
+    .toast { min-height: 20px; margin-top: 14px; font-size: 13px; font-weight: 600; color: var(--green); }
+    @media (max-width: 900px) { .exit-grid { grid-template-columns: 1fr; } }
+    .hint { font-size: 12px; color: var(--muted); margin-bottom: 10px; line-height: 1.5; }
+    .code-row { display: flex; gap: 8px; }
+    .code-row .input { flex: 1; letter-spacing: 2px; }
+    .result { padding: 16px 20px; border-radius: 10px; background: var(--lavender); color: var(--ink); }
+    .result.good { background: var(--green-badge); color: var(--green); }
+    .result.bad { background: var(--red-badge); color: var(--red); }
+    .result h2 { font-size: 22px; margin: 0; }
+    .result p { font-size: 13px; margin-top: 4px; }
+    .details { background: var(--white); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; margin: 12px 0 16px; }
+    .details div { display: flex; justify-content: space-between; padding: 5px 0; font-size: 13px; }
+    .details span { color: var(--muted); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .recent li strong { font-size: 13px; }
+    .recent li span { color: var(--muted); font-size: 12px; }
+    .recent ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .recent li { display: flex; flex-direction: column; gap: 2px; }
   </style>
 </head>
-
 <body>
   <div class="layout">
     <aside class="sidebar">
-      <a href="./scan-visitor.html" class="brand" style="text-decoration:none;color:inherit;"><span
-          class="brand-logo">E</span> EstateGate</a>
+      <a href="scan-visitor.html" class="brand" style="text-decoration:none;color:inherit;"><span class="brand-logo">E</span> EstateGate</a>
       <nav class="nav">
-        <a href="./scan-visitor.html">Scan visitor</a>
-        <a href="visitors-inside.html">Visitors inside <span id="inside-badge" class="badge badge-green"
-            hidden>0</span></a>
-        <a href="./log-exit.html" class="active">Log exit</a>
+        <a href="scan-visitor.html">Scan visitor</a>
+        <a href="visitors-inside.html">Visitors inside </a>
+        <a href="log-exit.html" class="active">Log exit</a>
       </nav>
-      <a href="../auth/login.html" class="user-box"
-        style="text-decoration:none;color:inherit;"><strong>Musa</strong><br>Gate guard &middot; Log out</a>
+      <a href="../auth/login.html" class="user-box" style="text-decoration:none;color:inherit;"><strong>Guard</strong><br>Gate guard &middot; Log out</a>
     </aside>
 
     <main class="main">
       <div class="page-head">
         <div>
           <h1>Log exit</h1>
-          <p>Tap Left when a visitor leaves the estate.</p>
+          <p>When a visitor leaves, check their exit pass and sign them out.</p>
         </div>
       </div>
 
       <div class="exit-grid">
         <section>
-          <h2 class="section-title">Still inside</h2>
-          <input id="search" class="input search search-gap" type="search" placeholder="Search name, house or code"
-            autocomplete="off">
-          <div id="inside-list" class="cards"></div>
-          <p id="empty" class="empty" hidden></p>
+          <h2 class="section-title">Exit pass</h2>
+          <p class="hint">The resident makes an exit pass for a visitor who is inside. Ask the visitor for the exit code.</p>
+          <div class="code-row">
+            <input id="exit-code" class="input" type="text" placeholder="Type the exit code" maxlength="12" autocomplete="off" style="text-transform:uppercase;">
+            <button id="check" class="btn" type="button">Check</button>
+          </div>
+
+          <div id="result" class="result" style="margin-top:16px;">
+            <h2 id="result-title">Ready</h2>
+            <p id="result-text">Type the exit code to check it.</p>
+          </div>
+          <div class="details">
+            <div><span>Visitor</span><strong id="d-name">-</strong></div>
+            <div><span>House</span><strong id="d-house">-</strong></div>
+            <div><span>Type</span><strong id="d-type">-</strong></div>
+            <div><span>Entered</span><strong id="d-in">-</strong></div>
+          </div>
+          <button id="signout" class="btn btn-block" type="button" disabled>Sign visitor out</button>
           <p id="toast" class="toast" role="status" aria-live="polite"></p>
         </section>
 
         <section class="recent">
-          <h2 class="section-title">Left today</h2>
-          <ul id="left-list"></ul>
-          <p id="left-empty" class="empty" hidden>No one has left yet.</p>
+          <h2 class="section-title">Still inside</h2>
+          <ul id="inside-list"></ul>
+          <p id="inside-empty" class="empty" hidden>No one is inside right now.</p>
         </section>
       </div>
     </main>
   </div>
 
   <script>
-    const insideList = document.getElementById("inside-list");
-    const leftList = document.getElementById("left-list");
-    const search = document.getElementById("search");
-    const emptyBox = document.getElementById("empty");
-    const leftEmpty = document.getElementById("left-empty");
+    const input = document.getElementById("exit-code");
+    const checkBtn = document.getElementById("check");
+    const signoutBtn = document.getElementById("signout");
+    const resultBox = document.getElementById("result");
     const toast = document.getElementById("toast");
+    let current = null;
     let toastTimer;
+
+    EGAuth.wakeServer();
+    EGAuth.setSlowHandler(() => setResult("", "Please wait...", "The server is waking up. This can take up to a minute."));
 
     function showToast(message) {
       toast.textContent = message;
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => { toast.textContent = ""; }, 4000);
+      toastTimer = setTimeout(() => { toast.textContent = ""; }, 5000);
     }
 
-    function render() {
-      const inside = EG.load(EG.KEYS.inside);
-      const exits = EG.load(EG.KEYS.exits);
-      const q = search.value.trim().toLowerCase();
+    function setResult(kind, title, text) {
+      resultBox.className = "result" + (kind ? " " + kind : "");
+      document.getElementById("result-title").textContent = title;
+      document.getElementById("result-text").textContent = text;
+    }
 
-      const shown = inside.filter(v =>
-        (v.name + " " + v.house + " " + (v.code || "") + " " + (v.code ? EG.formatCode(v.code) : "")).toLowerCase().includes(q)
-      );
+    function setDetails(pass) {
+      document.getElementById("d-name").textContent = pass ? pass.visitor : "-";
+      document.getElementById("d-house").textContent = pass && pass.house ? pass.house : "-";
+      document.getElementById("d-type").textContent = pass ? pass.purpose : "-";
+      document.getElementById("d-in").textContent = pass && pass.enteredAt ? EGData.formatWhen(pass.enteredAt) : "-";
+    }
 
-      insideList.innerHTML = "";
-      shown.forEach(v => {
-        const card = document.createElement("div");
-        card.className = "person";
+    function reset() {
+      current = null;
+      signoutBtn.disabled = true;
+      setResult("", "Ready", "Type the exit code to check it.");
+      setDetails(null);
+    }
 
-        const info = document.createElement("div");
-        const name = document.createElement("h3");
-        name.textContent = v.name + " \u00B7 " + v.house;
-        const detail = document.createElement("p");
-        detail.textContent = v.type + " \u00B7 In since " + EG.formatTime(v.enteredAt) + " \u00B7 " + EG.duration(EG.minutesSince(v.enteredAt)) + " inside";
-        info.appendChild(name);
-        info.appendChild(detail);
+    async function check() {
+      const text = input.value.trim();
+      current = null;
+      signoutBtn.disabled = true;
+      if (!text) { setResult("bad", "Enter the code", "Please type the exit code."); setDetails(null); return; }
 
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "btn";
-        button.textContent = "Left";
-        button.addEventListener("click", () => logExit(v.id));
-
-        card.appendChild(info);
-        card.appendChild(button);
-        insideList.appendChild(card);
-      });
-
-      if (inside.length === 0) {
-        emptyBox.textContent = "No one is inside the estate right now.";
-        emptyBox.hidden = false;
-      } else if (shown.length === 0) {
-        emptyBox.textContent = "No visitor matches your search.";
-        emptyBox.hidden = false;
-      } else {
-        emptyBox.hidden = true;
+      const body = text.length > 14 ? { exitQrToken: text } : { exitPassCode: text.replace(/\s+/g, "").toUpperCase() };
+      setResult("", "Checking...", "One moment...");
+      checkBtn.disabled = true;
+      try {
+        const result = await EGData.guard.verifyExit(body);
+        setDetails(result.pass);
+        if (!result.valid) {
+          setResult("bad", "Not valid", result.reason || "This exit pass cannot be used.");
+        } else {
+          current = result.pass;
+          signoutBtn.disabled = false;
+          setResult("good", "Valid exit pass", result.pass.visitor + " is ready to leave.");
+        }
+      } catch (error) {
+        setDetails(null);
+        setResult("bad", error.status === 404 ? "Not found" : "Not valid", error.message);
       }
-
-      leftList.innerHTML = "";
-      exits.slice(0, 8).forEach(v => {
-        const li = document.createElement("li");
-        const who = document.createElement("strong");
-        who.textContent = v.name + " \u00B7 " + v.house;
-        const when = document.createElement("span");
-        when.textContent = EG.formatTime(v.leftAt);
-        li.appendChild(who);
-        li.appendChild(when);
-        leftList.appendChild(li);
-      });
-      leftEmpty.hidden = exits.length > 0;
-
-      EG.refreshBadges();
+      checkBtn.disabled = false;
     }
 
-    function logExit(id) {
-      const inside = EG.load(EG.KEYS.inside);
-      const visitor = inside.find(v => v.id === id);
-      if (!visitor) return;
-
-      const exits = EG.load(EG.KEYS.exits);
-      exits.unshift(Object.assign({}, visitor, { leftAt: new Date().toISOString() }));
-      EG.save(EG.KEYS.exits, exits);
-      EG.save(EG.KEYS.inside, inside.filter(v => v.id !== id));
-
-      render();
-      showToast("Exit logged for " + visitor.name + ".");
+    async function signOut() {
+      if (!current) return;
+      signoutBtn.disabled = true;
+      try {
+        await EGData.guard.confirmSignout(current.id, EGData.gateName());
+        showToast(current.visitor + " signed out.");
+        input.value = "";
+        reset();
+        loadInside();
+      } catch (error) {
+        showToast(error.message);
+        signoutBtn.disabled = false;
+      }
     }
 
-    search.addEventListener("input", render);
-    render();
+    async function loadInside() {
+      const list = document.getElementById("inside-list");
+      try {
+        const visitors = await EGData.guard.inside();
+        list.innerHTML = "";
+        visitors.forEach(v => {
+          const li = document.createElement("li");
+          const name = document.createElement("strong");
+          name.textContent = v.visitor + (v.house ? " \u00B7 " + v.house : "");
+          const when = document.createElement("span");
+          when.textContent = v.enteredAt ? "In since " + EGData.formatWhen(v.enteredAt) : v.purpose;
+          li.appendChild(name);
+          li.appendChild(when);
+          list.appendChild(li);
+        });
+        document.getElementById("inside-empty").hidden = visitors.length > 0;
+      } catch (error) { /* the list is only a helper */ }
+    }
+
+    checkBtn.addEventListener("click", check);
+    input.addEventListener("keydown", (event) => { if (event.key === "Enter") check(); });
+    signoutBtn.addEventListener("click", signOut);
+
+    reset();
+    loadInside();
   </script>
-
-  <a href="../admin/home.html">Back To Home Page</a>
 </body>
-
 </html>
