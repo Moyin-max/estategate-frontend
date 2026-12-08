@@ -52,6 +52,7 @@
         <div id="reset-notice" class="notice" hidden>
           <strong>Please choose your own password</strong>
           You are using a temporary password. Please choose your own before you carry on.
+          You are using a temporary password. We will email you a link to set a new one.
           <div class="notice-buttons">
             <button type="button" id="change-now" class="btn-fill">Change password</button>
             <button type="button" id="skip-change" class="btn-line">Not now</button>
@@ -63,6 +64,8 @@
 
         <button type="button" id="continue-btn" class="login-button">Continue to my dashboard</button>
         
+        <p class="countdown" id="countdown" aria-live="polite"></p>
+
         <a href="./login.html" class="forgot-password" id="not-me">Not you? Log out</a>
       </div>
     </section>
@@ -92,6 +95,7 @@
       "Give the code to the estate admin so they can sign up.",
       "Suspend or reactivate an estate, and watch platform numbers on the Overview."
     ];
+    TIPS.SUPER_ADMIN = TIPS.ADMIN;
 
     const ROLE_LABEL = {
       RESIDENT: "Resident",
@@ -135,6 +139,8 @@
       });
 
       const continueBtn = document.getElementById("continue-btn");
+      const countdownEl = document.getElementById("countdown");
+      let timer = null;
 
       function go() {
         window.location.href = destination;
@@ -150,6 +156,20 @@
           window.location.href = "./change-password.html";
         });
         document.getElementById("skip-change").addEventListener("click", go);
+          window.location.href = "./reset-password.html" + (user.email ? "?email=" + encodeURIComponent(user.email) : "");
+        });
+        document.getElementById("skip-change").addEventListener("click", go);
+      } else {
+        // Go to the dashboard by itself after a few seconds
+        let seconds = 6;
+        const tick = () => {
+          countdownEl.textContent = "Taking you to your dashboard in " + seconds + "...";
+          if (seconds === 0) { clearInterval(timer); go(); return; }
+          seconds--;
+        };
+        tick();
+        timer = setInterval(tick, 1000);
+        continueBtn.addEventListener("click", () => clearInterval(timer));
       }
     }
   </script>

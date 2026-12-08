@@ -8,6 +8,7 @@ const path = require("path");
 
 const pagesDir = path.join(__dirname, "src", "pages");
 const folders = ["admin", "guard", "resident", "super-admin"];
+const folders = ["admin", "guard", "resident"];
 let changedCount = 0;
 
 for (const folder of folders) {
