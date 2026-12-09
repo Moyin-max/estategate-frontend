@@ -77,7 +77,7 @@ const EGAuth = (function () {
       fullName: fields.fullName,
       phoneNumber: fields.phoneNumber,
       email: fields.email,
-      estateName: fields.estateName,
+      estateCode: fields.estateCode,
       houseNumber: fields.houseNumber,
       password: fields.password
     });
@@ -96,6 +96,7 @@ const EGAuth = (function () {
   // ----- Log in -----
   // The "phoneNumber" field accepts a phone number, an email or a guard username.
   async function login(identifier, password) {
+    const data = await post("/api/auth/login", { identifier: identifier, phoneNumber: identifier, password: password });
     const data = await post("/api/auth/login", { phoneNumber: identifier, password: password });
     logout();            // forget any earlier login (another role, another person)
     saveSession(data);
@@ -117,6 +118,23 @@ const EGAuth = (function () {
       newPassword: newPassword,
       confirmPassword: confirmPassword
     });
+  }
+
+  // ----- Logged-in account -----
+  function changePassword(currentPassword, newPassword) {
+    return api("/api/auth/change-password", {
+      method: "PATCH",
+      body: { currentPassword: currentPassword, newPassword: newPassword }
+    });
+  }
+
+  async function updateProfile(fields) {
+    const data = await api("/api/auth/me", { method: "PATCH", body: fields });
+    const fresh = (data && (data.user || data.data)) || null;
+    if (fresh && fresh.role) {
+      try { localStorage.setItem(USER_KEY, JSON.stringify(Object.assign({}, getUser(), fresh))); } catch (error) { /* ignore */ }
+    }
+    return data;
   }
 
   // ----- Session -----
@@ -190,7 +208,7 @@ const EGAuth = (function () {
   return {
     setSlowHandler, wakeServer,
     getEstates, registerResident, registerAdmin, login,
-    forgotPassword, verifyResetToken, resetPassword,
+    forgotPassword, verifyResetToken, resetPassword, changePassword, updateProfile,
     getToken, getUser, getEstate, mustResetPassword, logout, api, pageForRole
   };
 })();

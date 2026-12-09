@@ -1,196 +1,173 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>EstateGate - My passes</title>
+  <title>EstateGate - Home</title>
   <link rel="stylesheet" href="../../css/style.css">
-  <script src="../../js/store.js"></script>
+  <script src="../../js/config.js"></script>
+  <script src="../../js/services/auth-api.js"></script>
+  <script src="../../js/services/data.js"></script>
+  <script src="../../js/services/role-guard.js"></script>
   <style>
-    /* Styles used only on this page */
-    [hidden] {
-      display: none !important;
-    }
-
-    .search-gap {
-      margin: 16px 0;
-    }
-
-    .table tbody tr {
-      cursor: pointer;
-    }
-
-    .table tbody tr:hover {
-      background: var(--lavender);
-    }
-
-    .table td a {
-      color: var(--purple);
-      font-weight: 700;
-      text-decoration: none;
-    }
-
-    .empty {
-      text-align: center;
-      padding: 32px;
-      color: var(--muted);
-      background: var(--white);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      margin-top: 12px;
-    }
-
-    .empty .btn {
-      margin-top: 14px;
-    }
-
-    .note {
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 12px;
-    }
+    [hidden] { display: none !important; }
+    .status-line { font-size: 13px; color: var(--muted); min-height: 18px; margin-bottom: 10px; }
+    .status-line.error { color: var(--red); }
+    .toast { min-height: 20px; margin-top: 12px; font-size: 13px; font-weight: 600; color: var(--green); }
+    .empty { text-align: center; padding: 28px; color: var(--muted); background: var(--white); border: 1px solid var(--border); border-radius: 10px; margin-top: 12px; font-size: 13px; }
+    .table tbody tr.click { cursor: pointer; }
+    .table tbody tr.click:hover { background: var(--lavender); }
+    .table td a { color: var(--purple); font-weight: 700; text-decoration: none; }
+    .stats.four { grid-template-columns: repeat(4, 1fr); }
+    .two-col { display: grid; grid-template-columns: 1.6fr 1fr; gap: 28px; align-items: start; margin-top: 8px; }
+    .section-title { font-size: 16px; margin: 6px 0 12px; }
+    .action { display: block; padding: 12px 14px; margin-bottom: 8px; background: var(--purple-light); color: var(--purple); border-radius: var(--radius); text-decoration: none; font-weight: 700; font-size: 13px; }
+    .alert { display: block; margin: 4px 0 16px; padding: 14px 16px; background: #FFF4E5; border: 1px solid #F5D9A8; border-radius: 10px; color: #7A4B00; font-size: 13px; font-weight: 600; text-decoration: none; }
+    .note { font-size: 12px; color: var(--muted); margin-top: 10px; }
+    @media (max-width: 900px) { .stats.four { grid-template-columns: 1fr 1fr; } .two-col { grid-template-columns: 1fr; } }
   </style>
   <script src="../../js/config.js"></script>
   <script src="../../js/services/role-guard.js"></script>
 </head>
-
 <body>
   <div class="layout">
     <aside class="sidebar">
-      <a href="./dashboard.html" class="brand" style="text-decoration:none;color:inherit;"><span
-          class="brand-logo">E</span> EstateGate</a>
+      <a href="dashboard.html" class="brand" style="text-decoration:none;color:inherit;"><span class="brand-logo">E</span> EstateGate</a>
       <nav class="nav">
-        <a href="./create-pass.html">New visitor pass</a>
-        <a href="./dashboard.html" class="active">My passes</a>
-        <a href="./approve-visitor.html">Walk-in requests <span id="walkin-badge" class="badge badge-purple"
-            hidden>0</span></a>
+        <a href="dashboard.html" class="active">Home</a>
+        <a href="create-pass.html">New visitor pass</a>
+        <a href="my-passes.html">My passes</a>
+        <a href="approve-visitor.html">Walk-in requests <span id="walkin-badge" class="badge badge-purple" hidden>0</span></a>
       </nav>
-      <a href="./residenceprofile.html" class="user-box" style="text-decoration:none;color:inherit;"><strong>Ada
-          O.</strong><br>My profile</a>
+      <a href="residenceprofile.html" class="user-box" style="text-decoration:none;color:inherit;"><strong>Resident</strong><br>My profile</a>
     </aside>
 
     <main class="main">
       <div class="page-head">
         <div>
-          <h1>My passes</h1>
-          <p>Passes you made for your visitors.</p>
+          <h1>Hello, <span id="hello-name">there</span></h1>
+          <p>Here is what is happening at your house today.</p>
         </div>
-        <a href="./create-pass.html" class="btn">New visitor pass</a>
+        <a href="create-pass.html" class="btn">New visitor pass</a>
       </div>
 
-      <section class="stats" aria-label="Pass totals">
-        <div class="stat green"><span>Active</span><strong id="stat-active" style="color:var(--green);">0</strong></div>
-        <div class="stat"><span>Used</span><strong id="stat-used">0</strong></div>
-        <div class="stat red"><span>Expired or cancelled</span><strong id="stat-ended"
-            style="color:var(--red);">0</strong></div>
+      <p id="status" class="status-line" role="status" aria-live="polite"></p>
+
+      <section class="stats four" aria-label="Today at a glance">
+        <div class="stat green"><span>Active passes</span><strong id="s-active" style="color:var(--green);">-</strong></div>
+        <div class="stat"><span>Inside now</span><strong id="s-inside">-</strong></div>
+        <div class="stat red"><span>Waiting at the gate</span><strong id="s-pending" style="color:var(--red);">-</strong></div>
+        <div class="stat"><span>Completed visits</span><strong id="s-done">-</strong></div>
       </section>
 
-      <input id="search" class="input search search-gap" type="search" placeholder="Search visitor name or code"
-        autocomplete="off">
+      <a id="walkin-alert" href="approve-visitor.html" class="alert" hidden></a>
 
-      <table class="table">
-        <thead>
-          <tr>
-            <th>Visitor</th>
-            <th>Purpose</th>
-            <th>Code</th>
-            <th>Valid until</th>
-            <th>Status</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody id="rows"></tbody>
-      </table>
+      <div class="two-col">
+        <section>
+          <h2 class="section-title">Recent passes</h2>
+          <table class="table">
+            <thead><tr><th>Visitor</th><th>Purpose</th><th>Code</th><th>Valid until</th><th>Status</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+          <p id="empty" class="empty" hidden>You have not made any passes yet.</p>
+        </section>
 
-      <div id="empty" class="empty" hidden>
-        <span id="empty-text">You have not made any passes yet.</span><br>
-        <a id="empty-btn" href="./create-pass.html" class="btn">Make your first pass</a>
+        <section>
+          <h2 class="section-title">Quick actions</h2>
+          <a href="create-pass.html" class="action">Make a visitor pass</a>
+          <a href="my-passes.html" class="action">See all my passes</a>
+          <a href="approve-visitor.html" class="action">Walk-in requests</a>
+          <a href="residenceprofile.html" class="action">My profile</a>
+          <p id="alerts-note" class="note" hidden></p>
+        </section>
       </div>
-      <p class="note">Click a pass to see its QR code and share it.</p>
+      <p id="toast" class="toast" role="status" aria-live="polite"></p>
     </main>
   </div>
 
   <script>
-    const rows = document.getElementById("rows");
-    const search = document.getElementById("search");
-    const emptyBox = document.getElementById("empty");
-    const emptyText = document.getElementById("empty-text");
-    const emptyBtn = document.getElementById("empty-btn");
+    const statusEl = document.getElementById("status");
+    const toast = document.getElementById("toast");
+    let toastTimer;
 
-    function addCell(tr, text) {
+    function setStatus(text, isError) {
+      statusEl.textContent = text;
+      statusEl.className = "status-line" + (isError ? " error" : "");
+    }
+    function showToast(message) {
+      toast.textContent = message;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { toast.textContent = ""; }, 4000);
+    }
+    function addCell(tr, text, bold) {
       const td = document.createElement("td");
-      td.textContent = text;
+      td.textContent = text === undefined || text === null || text === "" ? "-" : text;
+      if (bold) td.style.fontWeight = "700";
       tr.appendChild(td);
       return td;
     }
+    function addBadgeCell(tr, status) {
+      const info = EGData.statusInfo(status);
+      const td = document.createElement("td");
+      const badge = document.createElement("span");
+      badge.className = "badge " + info[1];
+      badge.textContent = info[0];
+      td.appendChild(badge);
+      tr.appendChild(td);
+    }
+    function setWalkinBadge(count) {
+      const badge = document.getElementById("walkin-badge");
+      if (!badge) return;
+      badge.textContent = count;
+      badge.hidden = !count;
+    }
+    EGAuth.setSlowHandler(() => setStatus("The server is waking up. This can take up to a minute, please wait...", false));
 
-    function render() {
-      const passes = EG.load(EG.KEYS.passes);
-      const q = search.value.trim().toLowerCase();
+    const user = EGAuth.getUser();
+    if (user && user.fullName) document.getElementById("hello-name").textContent = user.fullName.split(/\s+/)[0];
 
-      const counts = { active: 0, used: 0, ended: 0 };
-      passes.forEach(p => {
-        const s = EG.passStatus(p);
-        if (s === "active") counts.active++;
-        else if (s === "used") counts.used++;
-        else counts.ended++;
-      });
-      document.getElementById("stat-active").textContent = counts.active;
-      document.getElementById("stat-used").textContent = counts.used;
-      document.getElementById("stat-ended").textContent = counts.ended;
+    async function load() {
+      setStatus("Loading...", false);
+      try {
+        const d = await EGData.resident.dashboard();
+        document.getElementById("s-active").textContent = d.activePasses;
+        document.getElementById("s-inside").textContent = d.insideNow;
+        document.getElementById("s-pending").textContent = d.pendingWalkIns;
+        document.getElementById("s-done").textContent = d.completedVisits;
+        setWalkinBadge(d.pendingWalkIns);
 
-      const shown = passes.filter(p =>
-        (p.visitor + " " + p.purpose + " " + p.code + " " + EG.formatCode(p.code)).toLowerCase().includes(q)
-      );
+        const alertEl = document.getElementById("walkin-alert");
+        if (d.pendingWalkIns > 0) {
+          alertEl.textContent = d.pendingWalkIns + (d.pendingWalkIns === 1 ? " visitor is" : " visitors are") + " waiting at the gate. Tap to answer.";
+          alertEl.hidden = false;
+        }
+        if (d.unreadNotifications > 0) {
+          const note = document.getElementById("alerts-note");
+          note.textContent = "You have " + d.unreadNotifications + " unread alert" + (d.unreadNotifications === 1 ? "." : "s.");
+          note.hidden = false;
+        }
 
-      rows.innerHTML = "";
-      shown.forEach(p => {
-        const status = EG.passStatus(p);
-        const url = "qr-pass.html?id=" + encodeURIComponent(p.id);
-        const tr = document.createElement("tr");
-
-        const nameCell = addCell(tr, p.visitor);
-        nameCell.style.fontWeight = "700";
-        addCell(tr, p.purpose);
-        addCell(tr, EG.formatCode(p.code));
-        addCell(tr, EG.formatWhen(p.validUntil));
-
-        const statusCell = document.createElement("td");
-        const badge = document.createElement("span");
-        badge.className = "badge " + EG.PASS_BADGE[status];
-        badge.textContent = EG.PASS_LABEL[status];
-        statusCell.appendChild(badge);
-        tr.appendChild(statusCell);
-
-        const viewCell = document.createElement("td");
-        const link = document.createElement("a");
-        link.href = url;
-        link.textContent = "View";
-        viewCell.appendChild(link);
-        tr.appendChild(viewCell);
-
-        tr.addEventListener("click", () => { window.location.href = url; });
-        rows.appendChild(tr);
-      });
-
-      if (passes.length === 0) {
-        emptyText.textContent = "You have not made any passes yet.";
-        emptyBtn.hidden = false;
-        emptyBox.hidden = false;
-      } else if (shown.length === 0) {
-        emptyText.textContent = "No pass matches your search.";
-        emptyBtn.hidden = true;
-        emptyBox.hidden = false;
-      } else {
-        emptyBox.hidden = true;
+        const rows = document.getElementById("rows");
+        rows.innerHTML = "";
+        d.recentPasses.slice(0, 6).forEach(p => {
+          const url = "qr-pass.html?id=" + encodeURIComponent(p.id);
+          const tr = document.createElement("tr");
+          tr.className = "click";
+          addCell(tr, p.visitor, true);
+          addCell(tr, p.purpose);
+          addCell(tr, p.code);
+          addCell(tr, EGData.formatWhen(p.validTo));
+          addBadgeCell(tr, p.status);
+          tr.addEventListener("click", () => { window.location.href = url; });
+          rows.appendChild(tr);
+        });
+        document.getElementById("empty").hidden = d.recentPasses.length > 0;
+        setStatus("", false);
+      } catch (error) {
+        setStatus(error.message, true);
       }
     }
-
-    search.addEventListener("input", render);
-    render();
-    EG.refreshBadges();
+    load();
   </script>
 </body>
-
 </html>

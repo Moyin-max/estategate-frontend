@@ -14,6 +14,11 @@ Built with plain HTML, CSS and JavaScript. No build step.
 
 | Role | Pages | Log in goes to |
 | --- | --- | --- |
+| Resident | `src/pages/resident/` - Home, New visitor pass, My passes, pass details, Walk-in requests, My profile | Home |
+| Guard | `src/pages/guard/` - Scan visitor, Visitors inside, Log exit | Scan visitor |
+| Estate admin | `src/pages/admin/` - Home, Visit history, Visit details, Visitors inside, Blocked visitors, Estate setup, Activity log, Help and support, My profile | Home |
+| Super admin | `src/pages/super-admin/` - Platform overview, Estates (create, copy estate code, suspend), My profile | Platform overview |
+| Everyone | `src/pages/auth/` - Log in, Sign up, Welcome, Reset password, New password, Change password | - |
 | Resident | `src/pages/resident/` - My passes, New visitor pass, QR pass, Walk-in requests, My profile | My passes |
 | Guard | `src/pages/guard/` - Scan visitor, Visitors inside, Log exit | Scan visitor |
 | Estate admin / Super admin | `src/pages/admin/` - Home, Visit history, Visit details, Visitors inside, Blocked visitors, Estate setup, Activity log, Help and support, My profile | Home |
@@ -36,6 +41,7 @@ pages.html            list of every page (handy for checking)
 src/css/              style.css (shared) + one CSS file per page group
 src/js/config.js      backend address and settings
 src/js/services/      auth-api.js (sign up, log in, reset), role-guard.js, api.js, auth.js
+src/js/services/data.js   resident and guard calls to the backend
 src/js/store.js       sample data for the resident and guard demo flow
 src/pages/            the pages, grouped by role
 ```
@@ -51,6 +57,19 @@ src/pages/            the pages, grouped by role
 
 ## Connected to the backend
 
+- Sign up (resident and estate admin), log in, forgot / reset password, change password
+- Profile (resident) and the logged-in name on every page
+- Resident: Home summary, My passes, New visitor pass (code + QR), pass details (remind, cancel,
+  exit pass), Walk-in requests (approve / refuse)
+- Guard: Scan visitor (code or QR, confirm entry), Visitors inside, Log exit (exit pass, sign out)
+- Estate admin: profile, Visitors inside, Estate setup lists and add forms (houses, residents, guards), Home numbers
+- Super admin: Platform overview, Estates (list, create, suspend / activate), profile
+
+## Still using sample data (not connected yet)
+
+Admin Visit history, Blocked visitors, Activity log, visitor search and the
+Rules tab. The guard walk-in form sends a request, but the guard page cannot yet show the
+resident's answer. These need more backend endpoints or response details.
 Sign up, log in, forgot / reset password, and the Estate setup lists (houses, residents,
 guards) with their add forms.
 

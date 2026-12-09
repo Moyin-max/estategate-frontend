@@ -51,6 +51,7 @@
         <!-- Shown when the admin gave this person a temporary password -->
         <div id="reset-notice" class="notice" hidden>
           <strong>Please choose your own password</strong>
+          You are using a temporary password. Please choose your own before you carry on.
           You are using a temporary password. We will email you a link to set a new one.
           <div class="notice-buttons">
             <button type="button" id="change-now" class="btn-fill">Change password</button>
@@ -62,6 +63,7 @@
         <ul class="tips" id="tips"></ul>
 
         <button type="button" id="continue-btn" class="login-button">Continue to my dashboard</button>
+        
         <p class="countdown" id="countdown" aria-live="polite"></p>
 
         <a href="./login.html" class="forgot-password" id="not-me">Not you? Log out</a>
@@ -88,6 +90,11 @@
         "Look up past visits and export reports from Home and Visit history."
       ]
     };
+    TIPS.SUPER_ADMIN = [
+      "Create a new estate and get its secret estate code.",
+      "Give the code to the estate admin so they can sign up.",
+      "Suspend or reactivate an estate, and watch platform numbers on the Overview."
+    ];
     TIPS.SUPER_ADMIN = TIPS.ADMIN;
 
     const ROLE_LABEL = {
@@ -146,6 +153,9 @@
         // Do not hurry them past the password notice
         document.getElementById("reset-notice").hidden = false;
         document.getElementById("change-now").addEventListener("click", () => {
+          window.location.href = "./change-password.html";
+        });
+        document.getElementById("skip-change").addEventListener("click", go);
           window.location.href = "./reset-password.html" + (user.email ? "?email=" + encodeURIComponent(user.email) : "");
         });
         document.getElementById("skip-change").addEventListener("click", go);

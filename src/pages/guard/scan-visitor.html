@@ -1,261 +1,75 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>EstateGate - Scan visitor</title>
   <link rel="stylesheet" href="../../css/style.css">
-  <script src="../../js/store.js"></script>
+  <script src="../../js/config.js"></script>
+  <script src="../../js/services/auth-api.js"></script>
+  <script src="../../js/services/data.js"></script>
+  <script src="../../js/services/role-guard.js"></script>
   <style>
     /* Styles used only on this page */
-    [hidden] {
-      display: none !important;
-    }
+    [hidden] { display: none !important; }
+    .scan-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 24px; }
 
-    .scan-grid {
-      display: grid;
-      grid-template-columns: 1.3fr 1fr;
-      gap: 24px;
-    }
+    .camera { position: relative; height: 280px; background: #1E1E1E; border-radius: 10px; display: grid; place-items: center; overflow: hidden; }
+    .camera video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .camera .badge { position: absolute; top: 12px; left: 12px; z-index: 2; }
+    .scan-frame { position: relative; z-index: 1; width: 170px; height: 170px; border: 3px solid var(--white); border-radius: 8px; }
+    .hint { font-size: 12px; color: var(--muted); margin: 12px 0 8px; }
+    .code-row { display: flex; gap: 8px; }
+    .code-row .input { flex: 1; letter-spacing: 2px; }
 
-    .camera {
-      position: relative;
-      height: 280px;
-      background: #1E1E1E;
-      border-radius: 10px;
-      display: grid;
-      place-items: center;
-      overflow: hidden;
-    }
+    .result { padding: 16px 20px; border-radius: 10px; margin-bottom: 12px; background: var(--lavender); color: var(--ink); }
+    .result.good { background: var(--green-badge); color: var(--green); }
+    .result.bad { background: var(--red-badge); color: var(--red); }
+    .result h2 { font-size: 22px; }
+    .result p { font-size: 13px; margin-top: 4px; }
+    .result small { display: block; margin-top: 6px; font-size: 11px; opacity: 0.8; }
 
-    .camera video {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
+    .details { background: var(--white); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; margin-bottom: 16px; }
+    .details div { display: flex; justify-content: space-between; padding: 5px 0; font-size: 13px; }
+    .details span { color: var(--muted); }
+    .actions .btn { margin-bottom: 10px; padding: 14px 16px; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
-    .camera .badge {
-      position: absolute;
-      top: 12px;
-      left: 12px;
-      z-index: 2;
-    }
+    .toast { min-height: 20px; margin-top: 4px; font-size: 13px; font-weight: 600; color: var(--green); }
 
-    .scan-frame {
-      position: relative;
-      z-index: 1;
-      width: 170px;
-      height: 170px;
-      border: 3px solid var(--white);
-      border-radius: 8px;
-    }
+    .walkins { margin-top: 22px; }
+    .walkins h2 { font-size: 15px; margin-bottom: 10px; }
+    .walkin { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: var(--white); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-bottom: 8px; }
+    .walkin strong { font-size: 14px; }
+    .walkin p { color: var(--muted); font-size: 12px; margin-top: 3px; }
+    .walkin .right { display: flex; align-items: center; gap: 8px; }
+    .btn-sm { padding: 7px 12px; font-size: 12px; }
 
-    .hint {
-      font-size: 12px;
-      color: var(--muted);
-      margin: 12px 0 8px;
-    }
+    dialog { border: 0; border-radius: 12px; padding: 24px; width: 420px; max-width: 92vw; font-family: var(--font); }
+    dialog::backdrop { background: rgba(0, 0, 0, 0.4); }
+    dialog h2 { font-size: 20px; margin-bottom: 4px; }
+    dialog .sub { color: var(--muted); font-size: 13px; margin-bottom: 16px; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 6px; }
+    .dialog-actions { display: flex; gap: 10px; margin-top: 16px; }
+    .dialog-actions .btn { flex: 1; }
+    .form-error { color: var(--red); font-size: 12px; min-height: 16px; }
 
-    .code-row {
-      display: flex;
-      gap: 8px;
-    }
-
-    .code-row .input {
-      flex: 1;
-      letter-spacing: 2px;
-    }
-
-    .result {
-      padding: 16px 20px;
-      border-radius: 10px;
-      margin-bottom: 12px;
-      background: var(--lavender);
-      color: var(--ink);
-    }
-
-    .result.good {
-      background: var(--green-badge);
-      color: var(--green);
-    }
-
-    .result.bad {
-      background: var(--red-badge);
-      color: var(--red);
-    }
-
-    .result h2 {
-      font-size: 22px;
-    }
-
-    .result p {
-      font-size: 13px;
-      margin-top: 4px;
-    }
-
-    .result small {
-      display: block;
-      margin-top: 6px;
-      font-size: 11px;
-      opacity: 0.8;
-    }
-
-    .details {
-      background: var(--white);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 16px;
-      margin-bottom: 16px;
-    }
-
-    .details div {
-      display: flex;
-      justify-content: space-between;
-      padding: 5px 0;
-      font-size: 13px;
-    }
-
-    .details span {
-      color: var(--muted);
-    }
-
-    .actions .btn {
-      margin-bottom: 10px;
-      padding: 14px 16px;
-    }
-
-    .btn:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-
-    .toast {
-      min-height: 20px;
-      margin-top: 4px;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--green);
-    }
-
-    .walkins {
-      margin-top: 22px;
-    }
-
-    .walkins h2 {
-      font-size: 15px;
-      margin-bottom: 10px;
-    }
-
-    .walkin {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      background: var(--white);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 14px;
-      margin-bottom: 8px;
-    }
-
-    .walkin strong {
-      font-size: 14px;
-    }
-
-    .walkin p {
-      color: var(--muted);
-      font-size: 12px;
-      margin-top: 3px;
-    }
-
-    .walkin .right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .btn-sm {
-      padding: 7px 12px;
-      font-size: 12px;
-    }
-
-    dialog {
-      border: 0;
-      border-radius: 12px;
-      padding: 24px;
-      width: 420px;
-      max-width: 92vw;
-      font-family: var(--font);
-    }
-
-    dialog::backdrop {
-      background: rgba(0, 0, 0, 0.4);
-    }
-
-    dialog h2 {
-      font-size: 20px;
-      margin-bottom: 4px;
-    }
-
-    dialog .sub {
-      color: var(--muted);
-      font-size: 13px;
-      margin-bottom: 16px;
-    }
-
-    .field {
-      margin-bottom: 12px;
-    }
-
-    .field label {
-      display: block;
-      font-size: 12px;
-      font-weight: 700;
-      margin-bottom: 6px;
-    }
-
-    .dialog-actions {
-      display: flex;
-      gap: 10px;
-      margin-top: 16px;
-    }
-
-    .dialog-actions .btn {
-      flex: 1;
-    }
-
-    .form-error {
-      color: var(--red);
-      font-size: 12px;
-      min-height: 16px;
-    }
-
-    @media (max-width: 768px) {
-      .scan-grid {
-        grid-template-columns: 1fr;
-      }
-    }
+    @media (max-width: 768px) { .scan-grid { grid-template-columns: 1fr; } }
   </style>
   <script src="../../js/config.js"></script>
   <script src="../../js/services/role-guard.js"></script>
 </head>
-
 <body>
   <div class="layout">
     <aside class="sidebar">
-      <a href="scan-visitor.html" class="brand" style="text-decoration:none;color:inherit;"><span
-          class="brand-logo">E</span> EstateGate</a>
+      <a href="scan-visitor.html" class="brand" style="text-decoration:none;color:inherit;"><span class="brand-logo">E</span> EstateGate</a>
       <nav class="nav" aria-label="Guard navigation">
-        <a href="./scan-visitor.html" class="active" aria-current="page">Scan visitor</a>
-        <a href="./visitors-inside.html">Visitors inside <span id="inside-badge" class="badge badge-green"
-            hidden>0</span></a>
-        <a href="./log-exit.html">Log exit</a>
+        <a href="scan-visitor.html" class="active" aria-current="page">Scan visitor</a>
+        <a href="visitors-inside.html">Visitors inside</a>
+        <a href="log-exit.html">Log exit</a>
       </nav>
-      <a href="../auth/login.html" class="user-box"
-        style="text-decoration:none;color:inherit;"><strong>Musa</strong><br>Gate guard &middot; Log out</a>
+      <a href="../auth/login.html" class="user-box" style="text-decoration:none;color:inherit;"><strong>Guard</strong><br>Gate guard &middot; Log out</a>
     </aside>
 
     <main class="main">
@@ -278,15 +92,8 @@
           <p id="hint" class="hint">Camera blocked? Allow it in your browser settings, or type the code below.</p>
 
           <div class="code-row">
-            <input id="code" class="input" type="text" inputmode="numeric" placeholder="Type 6-digit code" maxlength="7"
-              autocomplete="off">
+            <input id="code" class="input" type="text" placeholder="Type the pass code" maxlength="12" autocomplete="off" style="text-transform:uppercase;">
             <button id="check" class="btn" type="button">Check</button>
-          </div>
-
-          <div class="walkins">
-            <h2>Walk-ins at the gate</h2>
-            <div id="walkin-list"></div>
-            <p id="walkin-empty" class="hint" hidden>No walk-in visitors right now.</p>
           </div>
         </section>
 
@@ -306,8 +113,7 @@
 
           <div class="actions">
             <button id="log-entry" class="btn btn-block" type="button" disabled>Log entry</button>
-            <button id="scan-again" class="btn btn-light btn-block" type="button">Not the right person? Scan
-              again</button>
+            <button id="scan-again" class="btn btn-light btn-block" type="button">Not the right person? Scan again</button>
             <button id="walkin-open" class="btn btn-outline btn-block" type="button">Walk-in visitor</button>
           </div>
           <p id="toast" class="toast" role="status" aria-live="polite"></p>
@@ -333,12 +139,7 @@
       </div>
       <div class="field">
         <label for="w-house">Visiting which house?</label>
-        <select id="w-house" class="input">
-          <option>House 12</option>
-          <option>House 3</option>
-          <option>House 7</option>
-          <option>House 9</option>
-        </select>
+        <input id="w-house" class="input" type="text" placeholder="e.g. House 14" autocomplete="off">
       </div>
       <div class="field">
         <label for="w-purpose">Reason for visit</label>
@@ -364,16 +165,18 @@
     const logBtn = document.getElementById("log-entry");
     const resultBox = document.getElementById("result");
     const toast = document.getElementById("toast");
-    let currentPass = null;
+    let current = null;
     let toastTimer;
+
+    EGAuth.wakeServer();
+    EGAuth.setSlowHandler(() => setResult("", "Please wait...", "The server is waking up. This can take up to a minute."));
 
     function showToast(message) {
       toast.textContent = message;
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => { toast.textContent = ""; }, 4000);
+      toastTimer = setTimeout(() => { toast.textContent = ""; }, 5000);
     }
 
-    // ----- Result panel -----
     function setResult(kind, title, text, reason) {
       resultBox.className = "result" + (kind ? " " + kind : "");
       document.getElementById("result-title").textContent = title;
@@ -384,90 +187,71 @@
     }
 
     function setDetails(pass) {
-      document.getElementById("d-house").textContent = pass ? (pass.house || EG.RESIDENT_HOUSE) : "-";
+      document.getElementById("d-house").textContent = pass && pass.house ? pass.house : "-";
       document.getElementById("d-type").textContent = pass ? pass.purpose + " pass" : "-";
-      document.getElementById("d-code").textContent = pass ? EG.formatCode(pass.code) : "-";
-      document.getElementById("d-until").textContent = pass ? EG.formatWhen(pass.validUntil) : "-";
+      document.getElementById("d-code").textContent = pass && pass.code ? pass.code : "-";
+      document.getElementById("d-until").textContent = pass && pass.validTo ? EGData.formatWhen(pass.validTo) : "-";
     }
 
     function resetPanel() {
-      currentPass = null;
+      current = null;
       logBtn.disabled = true;
-      setResult("", "Ready to scan", "Scan a QR code or type the 6-digit code.");
+      setResult("", "Ready to scan", "Scan a QR code or type the pass code.");
       setDetails(null);
     }
 
-    // ----- Check a code -----
-    function checkCode(raw) {
-      const code = String(raw).replace(/\D/g, "");
-      currentPass = null;
+    // text can be a typed pass code, or what a QR code contains
+    async function check(text) {
+      text = String(text || "").trim();
+      current = null;
       logBtn.disabled = true;
 
-      if (code.length !== 6) {
-        setResult("bad", "Check the code", "Please enter all 6 digits.");
+      if (!text) {
+        setResult("bad", "Enter the code", "Please type the pass code, or scan the QR code.");
         setDetails(null);
         return;
       }
 
-      const pass = EG.load(EG.KEYS.passes).find(p => p.code === code);
-      if (!pass) {
-        setResult("bad", "Not found", "No pass matches that code.", "NOT_FOUND");
+      let body;
+      if (/^ESTATEGATE:/i.test(text)) body = { passCode: text.slice(11).trim().toUpperCase() };
+      else if (text.length > 14) body = { qrToken: text };
+      else body = { passCode: text.replace(/\s+/g, "").toUpperCase() };
+
+      setResult("", "Checking...", "One moment...");
+      checkBtn.disabled = true;
+      try {
+        const result = await EGData.guard.verifyPass(body);
+        setDetails(result.pass);
+        if (!result.valid) {
+          setResult("bad", "Not valid", result.reason || "This pass cannot be used.");
+        } else {
+          current = result.pass;
+          logBtn.disabled = false;
+          setResult("good", "Valid", result.pass.visitor + " is expected" + (result.pass.house ? " at " + result.pass.house : ""));
+        }
+      } catch (error) {
         setDetails(null);
-        return;
+        setResult("bad", error.status === 404 ? "Not found" : "Not valid", error.message);
       }
+      checkBtn.disabled = false;
+    }
 
-      setDetails(pass);
-      const status = EG.passStatus(pass);
-
-      if (status === "used") {
-        setResult("bad", "Already used", pass.visitor + "'s code was used before.", "ALREADY_USED");
-      } else if (status === "cancelled") {
-        setResult("bad", "Cancelled", "The resident cancelled this pass.", "CANCELLED");
-      } else if (status === "expired") {
-        setResult("bad", "Expired", "This pass ran out on " + EG.formatWhen(pass.validUntil) + ".", "EXPIRED");
-      } else if (new Date(pass.validFrom).getTime() > Date.now()) {
-        setResult("bad", "Not valid yet", "This pass starts on " + EG.formatWhen(pass.validFrom) + ".", "NOT_YET_VALID");
-      } else {
-        currentPass = pass;
+    async function logEntry() {
+      if (!current) return;
+      logBtn.disabled = true;
+      try {
+        await EGData.guard.confirmEntry(current.id, EGData.gateName());
+        showToast("Entry logged for " + current.visitor + ".");
+        codeInput.value = "";
+        resetPanel();
+      } catch (error) {
+        showToast(error.message);
         logBtn.disabled = false;
-        setResult("good", "Valid", pass.visitor + " is expected at " + (pass.house || EG.RESIDENT_HOUSE));
       }
     }
 
-    function logEntry() {
-      if (!currentPass) return;
-      const passes = EG.load(EG.KEYS.passes);
-      const pass = passes.find(p => p.id === currentPass.id);
-      if (!pass || EG.passStatus(pass) !== "active") {
-        checkCode(codeInput.value);
-        return;
-      }
-
-      pass.status = "used";
-      pass.usedAt = new Date().toISOString();
-      EG.save(EG.KEYS.passes, passes);
-
-      const inside = EG.load(EG.KEYS.inside);
-      inside.unshift({
-        id: "i" + Date.now(),
-        name: pass.visitor,
-        house: pass.house || EG.RESIDENT_HOUSE,
-        type: pass.purpose === "Guest" ? "Guest pass" : pass.purpose,
-        code: pass.code,
-        enteredAt: new Date().toISOString()
-      });
-      EG.save(EG.KEYS.inside, inside);
-
-      showToast("Entry logged for " + pass.visitor + ".");
-      codeInput.value = "";
-      resetPanel();
-      EG.refreshBadges();
-    }
-
-    checkBtn.addEventListener("click", () => checkCode(codeInput.value));
-    codeInput.addEventListener("keydown", (event) => {
-      if (event.key === "Enter") checkCode(codeInput.value);
-    });
+    checkBtn.addEventListener("click", () => check(codeInput.value));
+    codeInput.addEventListener("keydown", (event) => { if (event.key === "Enter") check(codeInput.value); });
     logBtn.addEventListener("click", logEntry);
     document.getElementById("scan-again").addEventListener("click", () => {
       codeInput.value = "";
@@ -487,124 +271,35 @@
     });
     document.getElementById("w-cancel").addEventListener("click", () => walkinDialog.close());
 
-    walkinForm.addEventListener("submit", (event) => {
+    walkinForm.addEventListener("submit", async (event) => {
       event.preventDefault();
       const name = document.getElementById("w-name").value.trim();
       const phone = document.getElementById("w-phone").value.trim();
-      const house = document.getElementById("w-house").value;
+      const house = document.getElementById("w-house").value.trim();
       const purpose = document.getElementById("w-purpose").value;
 
-      if (!name) {
-        walkinError.textContent = "Please enter the visitor's name.";
-        return;
+      if (!name) { walkinError.textContent = "Please enter the visitor's name."; return; }
+      if (!house) { walkinError.textContent = "Please enter the house they are visiting."; return; }
+
+      // A long id-like value is sent as houseId, a normal house name as houseNumber
+      const body = { visitorName: name, visitorPhone: phone, purpose: purpose };
+      if (/^[a-z0-9]{20,}$/i.test(house)) body.houseId = house;
+      else body.houseNumber = house;
+
+      const submit = walkinForm.querySelector('button[type="submit"]');
+      submit.disabled = true;
+      walkinError.textContent = "";
+      try {
+        await EGData.guard.logWalkIn(body);
+        walkinDialog.close();
+        showToast("Request sent to " + house + ". Ask the visitor to wait for the resident's answer.");
+      } catch (error) {
+        walkinError.textContent = error.message;
       }
-
-      const digits = phone.replace(/\D/g, "");
-      const list = EG.load(EG.KEYS.walkins);
-      list.push({
-        id: "w" + Date.now(),
-        name: name,
-        phone: digits.length >= 4 ? "Ends " + digits.slice(-4) : "Not given",
-        purpose: purpose,
-        house: house,
-        requestedAt: new Date().toISOString(),
-        status: "pending",
-        respondedAt: null
-      });
-      EG.save(EG.KEYS.walkins, list);
-
-      walkinDialog.close();
-      renderWalkins();
-      showToast("Request sent to " + house + ". Waiting for a reply.");
+      submit.disabled = false;
     });
 
-    function renderWalkins() {
-      const listEl = document.getElementById("walkin-list");
-      const items = EG.load(EG.KEYS.walkins).filter(w => !w.admitted && !w.dismissed);
-      listEl.innerHTML = "";
-
-      items.forEach(w => {
-        const row = document.createElement("div");
-        row.className = "walkin";
-
-        const info = document.createElement("div");
-        const name = document.createElement("strong");
-        name.textContent = w.name + " \u00B7 " + (w.house || EG.RESIDENT_HOUSE);
-        const detail = document.createElement("p");
-        detail.textContent = w.purpose + " \u00B7 Asked at " + EG.formatTime(w.requestedAt);
-        info.appendChild(name);
-        info.appendChild(detail);
-        row.appendChild(info);
-
-        const right = document.createElement("div");
-        right.className = "right";
-        const badge = document.createElement("span");
-        right.appendChild(badge);
-
-        if (w.status === "pending") {
-          badge.className = "badge badge-purple";
-          badge.textContent = "Waiting for reply";
-        } else if (w.status === "approved") {
-          badge.className = "badge badge-green";
-          badge.textContent = "Approved";
-          const letIn = document.createElement("button");
-          letIn.type = "button";
-          letIn.className = "btn btn-sm";
-          letIn.textContent = "Let in";
-          letIn.addEventListener("click", () => admitWalkin(w.id));
-          right.appendChild(letIn);
-        } else {
-          badge.className = "badge badge-red";
-          badge.textContent = "Refused";
-          const dismiss = document.createElement("button");
-          dismiss.type = "button";
-          dismiss.className = "btn btn-light btn-sm";
-          dismiss.textContent = "Turn away";
-          dismiss.addEventListener("click", () => dismissWalkin(w.id));
-          right.appendChild(dismiss);
-        }
-
-        row.appendChild(right);
-        listEl.appendChild(row);
-      });
-
-      document.getElementById("walkin-empty").hidden = items.length > 0;
-    }
-
-    function admitWalkin(id) {
-      const list = EG.load(EG.KEYS.walkins);
-      const w = list.find(x => x.id === id);
-      if (!w) return;
-      w.admitted = true;
-      EG.save(EG.KEYS.walkins, list);
-
-      const inside = EG.load(EG.KEYS.inside);
-      inside.unshift({
-        id: "i" + Date.now(),
-        name: w.name,
-        house: w.house || EG.RESIDENT_HOUSE,
-        type: "Walk-in",
-        code: "",
-        enteredAt: new Date().toISOString()
-      });
-      EG.save(EG.KEYS.inside, inside);
-
-      renderWalkins();
-      EG.refreshBadges();
-      showToast(w.name + " let in. Entry logged.");
-    }
-
-    function dismissWalkin(id) {
-      const list = EG.load(EG.KEYS.walkins);
-      const w = list.find(x => x.id === id);
-      if (!w) return;
-      w.dismissed = true;
-      EG.save(EG.KEYS.walkins, list);
-      renderWalkins();
-      showToast(w.name + " turned away.");
-    }
-
-    // ----- Camera (QR scanning works in browsers that support it) -----
+    // ----- Camera (reads QR codes in browsers that support it) -----
     const video = document.getElementById("video");
     const cameraBadge = document.getElementById("camera-badge");
     const hint = document.getElementById("hint");
@@ -617,13 +312,10 @@
 
     function handleScanned(value) {
       const now = Date.now();
-      if (value === lastScan.value && now - lastScan.time < 3000) return;
+      if (value === lastScan.value && now - lastScan.time < 4000) return;
       lastScan = { value: value, time: now };
-
-      const text = String(value);
-      const code = text.startsWith("ESTATEGATE:") ? text.slice("ESTATEGATE:".length) : text;
-      codeInput.value = code;
-      checkCode(code);
+      codeInput.value = String(value).length > 14 ? "QR code scanned" : value;
+      check(value);
     }
 
     async function startCamera() {
@@ -652,18 +344,8 @@
       }
     }
 
-    // Update walk-in answers when the resident replies (other tab or window)
-    window.addEventListener("storage", () => { renderWalkins(); EG.refreshBadges(); });
-    setInterval(renderWalkins, 3000);
-
     resetPanel();
-    renderWalkins();
-    EG.refreshBadges();
     startCamera();
   </script>
-
-  <a href="../admin/home.html">Back To Home Page</a>
-
 </body>
-
 </html>

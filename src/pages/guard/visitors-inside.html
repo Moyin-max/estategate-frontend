@@ -1,70 +1,38 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>EstateGate - Visitors inside</title>
   <link rel="stylesheet" href="../../css/style.css">
-  <script src="../../js/store.js"></script>
+  <script src="../../js/config.js"></script>
+  <script src="../../js/services/auth-api.js"></script>
+  <script src="../../js/services/data.js"></script>
+  <script src="../../js/services/role-guard.js"></script>
   <style>
     /* Styles used only on this page */
-    [hidden] {
-      display: none !important;
-    }
-
-    .inside-stat {
-      min-width: 120px;
-    }
-
-    .search-gap {
-      margin-bottom: 16px;
-    }
-
-    .btn-sm {
-      padding: 7px 12px;
-      font-size: 12px;
-    }
-
-    .table td .badge {
-      margin-left: 8px;
-    }
-
-    .empty {
-      text-align: center;
-      padding: 28px;
-      color: var(--muted);
-      background: var(--white);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      margin-top: 12px;
-    }
-
-    .toast {
-      min-height: 20px;
-      margin-top: 14px;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--green);
-    }
+    [hidden] { display: none !important; }
+    .inside-stat { min-width: 120px; }
+    .search-gap { margin-bottom: 16px; }
+    .btn-sm { padding: 7px 12px; font-size: 12px; }
+    .table td .badge { margin-left: 8px; }
+    .empty { text-align: center; padding: 28px; color: var(--muted); background: var(--white); border: 1px solid var(--border); border-radius: 10px; margin-top: 12px; }
+    .note-line { font-size: 12px; color: var(--muted); margin-top: 12px; }
+    .toast { min-height: 20px; margin-top: 14px; font-size: 13px; font-weight: 600; color: var(--green); }
   </style>
   <script src="../../js/config.js"></script>
   <script src="../../js/services/role-guard.js"></script>
 </head>
-
 <body>
   <div class="layout">
     <aside class="sidebar">
-      <a href="./scan-visitor.html" class="brand" style="text-decoration:none;color:inherit;"><span
-          class="brand-logo">E</span> EstateGate</a>
+      <a href="scan-visitor.html" class="brand" style="text-decoration:none;color:inherit;"><span class="brand-logo">E</span> EstateGate</a>
       <nav class="nav">
-        <a href="./scan-visitor.html">Scan visitor</a>
-        <a href="./visitors-inside.html" class="active">Visitors inside <span id="inside-badge"
-            class="badge badge-green" hidden>0</span></a>
-        <a href="./log-exit.html">Log exit</a>
+        <a href="scan-visitor.html">Scan visitor</a>
+        <a href="visitors-inside.html" class="active">Visitors inside </a>
+        <a href="log-exit.html">Log exit</a>
       </nav>
-      <a href="../auth/login.html" class="user-box"
-        style="text-decoration:none;color:inherit;"><strong>Musa</strong><br>Gate guard &middot; Log out</a>
+      <a href="../auth/login.html" class="user-box" style="text-decoration:none;color:inherit;"><strong>Guard</strong><br>Gate guard &middot; Log out</a>
     </aside>
 
     <main class="main">
@@ -79,24 +47,18 @@
         </div>
       </div>
 
-      <input id="search" class="input search search-gap" type="search" placeholder="Search name or house"
-        autocomplete="off">
+      <input id="search" class="input search search-gap" type="search" placeholder="Search name or house" autocomplete="off">
 
       <table class="table">
         <thead>
-          <tr>
-            <th>Visitor</th>
-            <th>House</th>
-            <th>Type</th>
-            <th>In since</th>
-            <th>Time inside</th>
-            <th></th>
-          </tr>
+          <tr><th>Visitor</th><th>House</th><th>Type</th><th>In since</th><th>Time inside</th></tr>
         </thead>
         <tbody id="rows"></tbody>
       </table>
 
+      <p id="status" class="empty" style="background:none;border:0;padding:6px 0;text-align:left;margin-top:0;" hidden></p>
       <p id="empty" class="empty" hidden></p>
+      <p class="note-line">A visitor leaves when the resident makes an exit pass and you sign it out on the Log exit page.</p>
       <p id="toast" class="toast" role="status" aria-live="polite"></p>
     </main>
   </div>
@@ -105,62 +67,61 @@
     const rows = document.getElementById("rows");
     const search = document.getElementById("search");
     const emptyBox = document.getElementById("empty");
-    const toast = document.getElementById("toast");
-    let toastTimer;
+    const statusEl = document.getElementById("status");
+    let visitors = [];
 
-    function showToast(message) {
-      toast.textContent = message;
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => { toast.textContent = ""; }, 4000);
+    EGAuth.wakeServer();
+    EGAuth.setSlowHandler(() => setStatus("The server is waking up. This can take up to a minute, please wait...", false));
+
+    function setStatus(text, isError) {
+      statusEl.textContent = text;
+      statusEl.style.color = isError ? "#C0281D" : "";
+      statusEl.hidden = !text;
     }
 
-    function addCell(tr, text) {
+    function addCell(tr, text, bold) {
       const td = document.createElement("td");
-      td.textContent = text;
+      td.textContent = text === undefined || text === null || text === "" ? "-" : text;
+      if (bold) td.style.fontWeight = "700";
       tr.appendChild(td);
       return td;
     }
 
+    function minutesSince(iso) {
+      const t = new Date(iso).getTime();
+      return isNaN(t) ? null : Math.max(0, Math.round((Date.now() - t) / 60000));
+    }
+
+    function duration(m) {
+      const h = Math.floor(m / 60), r = m % 60;
+      if (h === 0) return r + " min";
+      return r === 0 ? h + " h" : h + " h " + r + " min";
+    }
+
     function render() {
-      const inside = EG.load(EG.KEYS.inside);
       const q = search.value.trim().toLowerCase();
-      const shown = inside.filter(v => (v.name + " " + v.house).toLowerCase().includes(q));
+      const shown = visitors.filter(v => (v.visitor + " " + v.house + " " + v.purpose).toLowerCase().includes(q));
 
       rows.innerHTML = "";
       shown.forEach(v => {
-        const minutes = EG.minutesSince(v.enteredAt);
+        const mins = v.enteredAt ? minutesSince(v.enteredAt) : null;
         const tr = document.createElement("tr");
-
-        const nameCell = addCell(tr, v.name);
-        nameCell.style.fontWeight = "700";
+        addCell(tr, v.visitor, true);
         addCell(tr, v.house);
-        addCell(tr, v.type);
-        addCell(tr, EG.formatTime(v.enteredAt));
-
-        const timeCell = addCell(tr, EG.duration(minutes));
-        if (minutes >= 240) {
+        addCell(tr, v.purpose);
+        addCell(tr, v.enteredAt ? EGData.formatWhen(v.enteredAt) : "-");
+        const timeCell = addCell(tr, mins === null ? "-" : duration(mins));
+        if (mins !== null && mins >= 240) {
           const flag = document.createElement("span");
           flag.className = "badge badge-red";
           flag.textContent = "Over 4 hours";
           timeCell.appendChild(flag);
         }
-
-        const actionCell = document.createElement("td");
-        actionCell.style.textAlign = "right";
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "btn btn-light btn-sm";
-        button.textContent = "Left";
-        button.addEventListener("click", () => markLeft(v.id));
-        actionCell.appendChild(button);
-        tr.appendChild(actionCell);
-
         rows.appendChild(tr);
       });
 
-      document.getElementById("inside-count").textContent = inside.length;
-
-      if (inside.length === 0) {
+      document.getElementById("inside-count").textContent = visitors.length;
+      if (visitors.length === 0) {
         emptyBox.textContent = "No one is inside the estate right now.";
         emptyBox.hidden = false;
       } else if (shown.length === 0) {
@@ -169,28 +130,22 @@
       } else {
         emptyBox.hidden = true;
       }
-      EG.refreshBadges();
     }
 
-    function markLeft(id) {
-      const inside = EG.load(EG.KEYS.inside);
-      const visitor = inside.find(v => v.id === id);
-      if (!visitor) return;
-
-      const exits = EG.load(EG.KEYS.exits);
-      exits.unshift(Object.assign({}, visitor, { leftAt: new Date().toISOString() }));
-      EG.save(EG.KEYS.exits, exits);
-      EG.save(EG.KEYS.inside, inside.filter(v => v.id !== id));
-
-      render();
-      showToast(visitor.name + " logged as left.");
+    async function load(quiet) {
+      if (!quiet) setStatus("Loading...", false);
+      try {
+        visitors = await EGData.guard.inside();
+        setStatus("", false);
+        render();
+      } catch (error) {
+        if (!quiet) setStatus(error.message, true);
+      }
     }
 
     search.addEventListener("input", render);
-    render();
+    load(false);
+    setInterval(() => load(true), 20000);
   </script>
-
-  <a href="../admin/home.html">Back To Home Page</a>
 </body>
-
 </html>
