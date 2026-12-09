@@ -25,7 +25,7 @@ const EGAuth = (function () {
 
   function wakeServer() {
     try {
-      fetch(baseUrl() + "/health", { mode: "no-cors" }).catch(function () {});
+      fetch(baseUrl() + "/health", { mode: "no-cors" }).catch(function () { });
     } catch (error) { /* ignore */ }
   }
 
@@ -96,9 +96,13 @@ const EGAuth = (function () {
   // ----- Log in -----
   // The "phoneNumber" field accepts a phone number, an email or a guard username.
   async function login(identifier, password) {
-    const data = await post("/api/auth/login", { identifier: identifier, phoneNumber: identifier, password: password });
-    const data = await post("/api/auth/login", { phoneNumber: identifier, password: password });
-    logout();            // forget any earlier login (another role, another person)
+    const data = await post("/api/auth/login", {
+      identifier: identifier,
+      phoneNumber: identifier,
+      password: password
+    });
+
+    logout();
     saveSession(data);
     return data;
   }

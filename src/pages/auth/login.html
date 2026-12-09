@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,15 +8,39 @@
   <link rel="stylesheet" href="../../css/style.css">
   <link rel="stylesheet" href="../../css/login.css">
   <style>
-    [hidden] { display: none !important; }
-    .form-message { font-size: 13px; margin-top: 12px; min-height: 18px; text-align: center; }
-    .login-button:disabled { opacity: 0.7; cursor: not-allowed; }
-    .create-account { display: block; text-align: center; margin-top: 12px; font-size: 14px; color: #6633d6; text-decoration: none; }
-    .create-account:hover { text-decoration: underline; }
+    [hidden] {
+      display: none !important;
+    }
+
+    .form-message {
+      font-size: 13px;
+      margin-top: 12px;
+      min-height: 18px;
+      text-align: center;
+    }
+
+    .login-button:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+
+    .create-account {
+      display: block;
+      text-align: center;
+      margin-top: 12px;
+      font-size: 14px;
+      color: #6633d6;
+      text-decoration: none;
+    }
+
+    .create-account:hover {
+      text-decoration: underline;
+    }
   </style>
   <script src="../../js/config.js"></script>
   <script src="../../js/services/auth-api.js"></script>
 </head>
+
 <body>
   <main class="login-container">
 
@@ -87,7 +112,8 @@
         await EGAuth.login(identifier, password);
         message.style.color = "#6633d6";
         message.textContent = "Welcome back!";
-        window.location.href = "./welcome.html";
+        const user = EGAuth.getUser();
+        window.location.href = EGAuth.pageForRole(user?.role);
       } catch (error) {
         message.textContent = error.message;
         button.disabled = false;
@@ -96,4 +122,5 @@
     });
   </script>
 </body>
+
 </html>
